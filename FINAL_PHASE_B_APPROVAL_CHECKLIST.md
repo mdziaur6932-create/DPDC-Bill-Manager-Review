@@ -21,4 +21,4 @@ Every item below must be verified **before** beginning Phase B1 implementation:
   - `npm run test` — all local/mocked Vitest tests pass (including Section 10 fixture: `Person 1: ৳744.42`, `Person 2: ৳1,055.50`, `Person 3: ৳465.71`, `Total: ৳2,265.63`)
   - `npm run build` — 0 errors
   - `npm run test:e2e` — Playwright E2E passes
-- [ ] **Explicit Owner Approval:** Owner signs off on the `v2.6` final documentation package (`FINAL_PHASE_A_REVIEW_REPORT.md`, `FINAL_V22_*.md`, `FINAL_V23_*.md`, `FINAL_V24_*.md`, `FINAL_V25_*.md`, and `FINAL_V26_*.md`, covering tests `T01`–`T46`) and explicitly authorizes **Phase B1**.
+- [ ] **Explicit Owner Approval:** Owner signs off on the `v2.7` final documentation package (`FINAL_PHASE_A_REVIEW_REPORT.md`, `FINAL_V22_*.md` through `FINAL_V27_*.md`, covering tests `T01`–`T62`) and explicitly authorizes **Phase B1**.

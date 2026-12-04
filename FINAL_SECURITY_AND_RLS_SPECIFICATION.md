@@ -22,11 +22,12 @@ All helper functions follow this mandatory template:
 ### 1.2 `public.can_access_tenancy(p_tenancy_id UUID) RETURNS BOOLEAN`
 - Replaces `is_active_tenant_of_tenancy()` to match exact semantics.
 - Returns `FALSE` if `auth.uid() IS NULL OR p_tenancy_id IS NULL`.
-- **Mandatory Password Setup & Session Gate (`v2.2` / `v2.5` / `v2.6`):** Requires `public.has_completed_password_setup()` (`must_change_password = FALSE` AND `public.is_current_session_valid()` using valid `NULLIF(...)`, `not_after`, `min_session_created_at`, and mirrored `private.auth_policy_config` inactivity/timebox checks) so pre-change, expired, or idle Access JWTs are denied immediately across Tenant tables and `dpdc-bill-pdfs` Storage.
+- **Mandatory Password Setup & Session Gate (`v2.2` / `v2.5` / `v2.6` / `v2.7` Fail-Closed):** Requires `public.has_completed_password_setup()` (`must_change_password = FALSE` AND `public.is_current_session_valid()` using valid `NULLIF(...)`, `not_after`, fail-closed `private.user_session_controls`, and verified fail-closed `private.auth_policy_config`) so pre-change, expired, idle, or uninitialized Access JWTs are denied immediately across Tenant tables and `dpdc-bill-pdfs` Storage.
 - Returns `TRUE` iff `EXISTS (SELECT 1 FROM public.tenancies t JOIN public.property_memberships pm ON pm.property_id = t.property_id AND pm.user_id = auth.uid() WHERE t.id = p_tenancy_id AND t.tenant_user_id = auth.uid() AND t.deleted_at IS NULL AND pm.role = 'tenant' AND pm.status IN ('active', 'historical'))`.
 - Allows a tenant to read their own **active or historical ended** tenancy records (`status = 'historical'` after move-out), while `pm.status = 'suspended'` immediately denies that property without affecting other properties.
 
 ### 1.3 `public.is_authorized_manager(p_property_id UUID, p_permission_key TEXT) RETURNS BOOLEAN`
+- Requires `public.is_current_session_valid()` (`v2.7`).
 - **Hard-Denied Sensitive Keys:** If `p_permission_key` is not in the explicit non-sensitive allowlist (`'view_reports'`, `'enter_readings'`, `'prepare_draft_bills'`, `'record_payments'`, `'manage_tenants'`), returns **`FALSE`** immediately. Manager can **never** exceed Owner or gain `approve_bill`, `publish_bill`, `revise_bill`, `void_bill`, `delete_property`, or `manage_tariffs`.
 - Checks `public.property_memberships` (`role = 'manager'`, `status = 'active'`, `jsonb_typeof(permissions_json) = 'object'`, and `(permissions_json -> p_permission_key) = 'true'::JSONB`). Any missing, string `"true"`, numeric `1`, or malformed value returns **`FALSE`**.
 
@@ -42,7 +43,7 @@ All helper functions follow this mandatory template:
 ## 3. Private Storage & Signed URL Security (`dpdc-attachments`, `dpdc-backups`, `dpdc-bill-pdfs`)
 
 - All 3 buckets have `public = FALSE`.
-- **`dpdc-attachments` & `dpdc-backups`:** Owner-only (`auth.uid()::text = (storage.foldername(name))[1]` AND `is_property_owner` where property-scoped). Tenants have **zero** access.
+- **`dpdc-attachments` & `dpdc-backups`:** Owner-only (`auth.uid()::text = (storage.foldername(name))[1]` AND `public.is_current_session_valid()` AND `is_property_owner` where property-scoped). Tenants have **zero** access.
 - **`dpdc-bill-pdfs`:** Canonical object path: `property/{property_id}/tenancy/{tenancy_id}/bill/{bill_result_id}.pdf`.
   - **Owner:** `SELECT/INSERT` on `is_property_owner(folder[2]::uuid)`; **no arbitrary UPDATE/DELETE** of published bill PDFs (new revisions write a versioned filename `bill/{bill_result_id}_v{rev}.pdf`).
   - **Tenant:** `SELECT` only when `can_access_tenancy(folder[4]::uuid)` AND the corresponding `public.bill_results` row is `bill_status IN ('published', 'partially_paid', 'paid')`.

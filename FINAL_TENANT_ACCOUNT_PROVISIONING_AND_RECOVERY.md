@@ -12,7 +12,7 @@
 3. **Server-Side Provisioning (`provision-tenant-account` Edge Function):**
    - Verifies caller is `is_property_owner(property_id)` and target `unit_id` has no conflicting active tenancy.
    - Generates a **cryptographically random temporary password** (14+ chars, mixed classes) and creates/links the canonical `auth.users` account (if new, `email_confirm: false` until verified).
-   - Inserts `private.tenant_login_aliases` (`status = 'pending_activation'`, `must_change_password = TRUE`, `temp_password_expires_at = NOW() + INTERVAL '72 hours'`).
+   - Atomically inserts `private.user_session_controls` (`auth_user_id`, `min_session_created_at = '1970-01-01T00:00:00Z'`, `ON CONFLICT DO NOTHING`) and `private.tenant_login_aliases` (`status = 'pending_activation'`, `must_change_password = TRUE`, `temp_password_expires_at = NOW() + INTERVAL '72 hours'`). If control-row initialization fails, the entire transaction rolls back.
    - Inserts `tenancies` (`status = 'pending'`) and `tenant_invitations` (`SHA-256(raw_token)`, `status = 'pending'`, 7-day expiry).
    - **Important:** Tenant membership is **NOT** activated on creation; it remains `'pending'` until Gmail verification + invitation acceptance complete.
 4. **One-Time Credential Delivery:** The temporary password is displayed **once** to the Owner (with a copy button, never stored in DB or `audit_logs`) to share securely with the Tenant alongside the verification/invitation link.
@@ -31,9 +31,9 @@
 
 | Lifecycle Event | Mechanism & Security Rule |
 | :--- | :--- |
-| **Permanent Password Update** | Tenant uses in-app `Change Password` → `supabase.auth.updateUser({ password })` → revokes other active sessions. |
+| **Permanent Password Update (`v2.7`)** | User updates password via server-verified endpoint/Edge Function → updates `auth.users`, atomically sets `private.user_session_controls.min_session_created_at = new_session.created_at`, revokes prior sessions (`scope: 'others'`), and invalidates all old Access JWTs immediately. |
 | **Password Reset (Forgot Password)** | Uses Supabase Auth `resetPasswordForEmail(verifiedGmail)` — sent **only** to the verified Gmail address (never to an unverified email or shown to the Owner). |
 | **Lost User ID Recovery** | Tenant signs in via **Method B (Verified Gmail + Password)** and views their own `display_username` in Profile/Settings, or uses a generic `"Send User ID reminder to verified Gmail"` endpoint (always returns generic `"If an account matches, an email has been sent"`). |
 | **Gmail Change & Reverification** | Tenant initiates email change via `supabase.auth.updateUser({ email: newGmail })`. Until the new Gmail is confirmed (`email_confirmed_at` updated / `new_email` cleared), elevated/invitation actions are blocked and `accept_tenant_invitation` rejects unverified email changes. |
-| **Account Suspension & Reactivation (`v2.2`)** | **Property-Scoped Suspension:** Owner sets `property_memberships.status = 'suspended'` for that specific property only — leaving the user's `private.tenant_login_aliases` and any other properties (Owner/Manager/Tenant) completely unaffected. **Global Account Suspension:** Separate explicit admin action setting `private.tenant_login_aliases.status = 'suspended'` + Auth ban + global refresh-token revocation. |
+| **Account Suspension & Reactivation (`v2.7`)** | **Property-Scoped Suspension:** Owner sets `property_memberships.status = 'suspended'` for that specific property only — leaving `private.user_session_controls`, `private.tenant_login_aliases`, and any other properties (Owner/Manager/Tenant) completely unaffected. **Global Account Suspension:** Separate explicit admin action atomically setting `private.tenant_login_aliases.status = 'suspended'`, `private.user_session_controls.min_session_created_at = NOW()`, Auth ban, and global refresh-token revocation. |
 | **Session Revocation** | Password change, suspension, move-out, or explicit `Sign Out Everywhere` triggers session revocation (`signOut({ scope: 'global' })`) and purges local Dexie caches for that user. |

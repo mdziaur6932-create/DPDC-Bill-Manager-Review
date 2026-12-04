@@ -24,12 +24,12 @@ Instead of relying on refresh-token revocation or 1-second-granularity `iat` alo
    - `min_session_created_at TIMESTAMPTZ NOT NULL DEFAULT '1970-01-01T00:00:00Z'` (microsecond precision)
    - `updated_at TIMESTAMPTZ NOT NULL DEFAULT pg_catalog.now()`
    - Protected by `REVOKE ALL ON SCHEMA private` / `ALL TABLES IN SCHEMA private` from `PUBLIC, anon, authenticated`.
-2. **RLS Helper `public.is_current_session_valid() RETURNS BOOLEAN` (`v2.6` Updated):**
-   - Extracts `v_session_id := NULLIF(auth.jwt() ->> 'session_id', '')::UUID;` *(valid SQL syntax; `pg_catalog.nullif` from v2.5 is superseded per `FINAL_V26_SQL_AND_AUTH_SCHEMA_AUDIT.md`)*.
+2. **RLS Helper `public.is_current_session_valid() RETURNS BOOLEAN` (`v2.7` Fail-Closed):**
+   - Extracts `v_session_id := NULLIF(auth.jwt() ->> 'session_id', '')::UUID;` *(valid SQL syntax per `FINAL_V26_SQL_AND_AUTH_SCHEMA_AUDIT.md`)*.
    - Queries `auth.sessions s` where `s.id = v_session_id AND s.user_id = auth.uid() AND (s.not_after IS NULL OR s.not_after > pg_catalog.now())`.
-   - Checks `NOT EXISTS (SELECT 1 FROM private.user_session_controls usc WHERE usc.auth_user_id = auth.uid() AND s.created_at < usc.min_session_created_at)`.
-   - Checks `private.auth_policy_config` (`max_session_lifetime` and `COALESCE(s.refreshed_at, s.created_at) + inactivity_timeout > pg_catalog.now()` when configured — see `FINAL_V26_SESSION_VALIDITY_CORRECTION.md`).
-   - Returns `TRUE` **only** if all active session, `not_after`, `min_session_created_at`, and mirrored timeout checks pass.
+   - **Fail-Closed `user_session_controls` (`v2.7`):** Explicitly requires a matching `private.user_session_controls` row (`IF NOT FOUND OR v_min_created IS NULL THEN RETURN FALSE; END IF;`) and `s.created_at >= v_min_created` *(superseding v2.5/v2.6 `NOT EXISTS` per `FINAL_V27_SESSION_CONTROL_FAIL_CLOSED_CORRECTION.md`)*.
+   - **Fail-Closed `auth_policy_config` (`v2.7`):** Requires singleton `private.auth_policy_config` row with `is_verified = TRUE` (`IF NOT FOUND OR is_verified IS NOT TRUE THEN RETURN FALSE; END IF;`) and enforces `timebox_mode` / `inactivity_mode` (`COALESCE(s.refreshed_at, s.created_at)`) when `'enforced'`.
+   - Returns `TRUE` **only** if all active session, `not_after`, fail-closed `user_session_controls`, and verified `auth_policy_config` checks pass.
 3. **RLS Integration:**
    - `public.has_completed_password_setup()` calls `public.is_current_session_valid()` **AND** checks `must_change_password = FALSE`.
    - `public.is_property_owner()` and `public.can_access_tenancy()` also require `public.is_current_session_valid()` so **both** Owners and Tenants across all properties get immediate Access JWT invalidation on password change or global suspension without breaking multi-property/multi-role isolation.
