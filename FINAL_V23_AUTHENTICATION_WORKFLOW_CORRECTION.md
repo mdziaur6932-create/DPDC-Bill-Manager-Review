@@ -62,5 +62,5 @@ In `v2.2`, two rules collided to create an onboarding deadlock for newly provisi
 ---
 
 ## 4. Documents Changed & Implementation Tests Required
-- **Documents Updated:** `FINAL_AUTHENTICATION_AND_DUAL_LOGIN_SPECIFICATION.md`, `FINAL_TENANT_ACCOUNT_PROVISIONING_AND_RECOVERY.md`, `FINAL_PAYMENT_AND_INVITATION_SECURITY.md`, `FINAL_SECURITY_AND_RLS_SPECIFICATION.md`, `FINAL_V22_TENANT_ACCESS_AND_SESSION_ENFORCEMENT.md`, `FINAL_V22_SECURITY_CORRECTIONS_REPORT.md`, `FINAL_PHASE_A_REVIEW_REPORT.md`, `FINAL_SECURITY_GAP_AND_RESOLUTION_REPORT.md`, `FINAL_PHASE_B_APPROVAL_CHECKLIST.md`.
+- **Documents Updated in v2.3 (`61e101d`):** `FINAL_AUTHENTICATION_AND_DUAL_LOGIN_SPECIFICATION.md`, `FINAL_TENANT_ACCOUNT_PROVISIONING_AND_RECOVERY.md`, `FINAL_V22_TENANT_ACCESS_AND_SESSION_ENFORCEMENT.md`, `FINAL_V22_SECURITY_CORRECTIONS_REPORT.md`, `FINAL_PHASE_A_REVIEW_REPORT.md`, `FINAL_SECURITY_GAP_AND_RESOLUTION_REPORT.md`, `FINAL_PHASE_B_APPROVAL_CHECKLIST.md`. *(Updated in v2.4 to remove two files not modified in `61e101d`.)*
 - **Required Implementation Tests:** `T01`–`T26` plus `T27` (Pending-activation Tenant logs in via Method A, accepts invitation while `must_change_password = TRUE`, confirms `bill_results` still returns 0 rows via REST, completes `complete-first-login-password-change`, then reads own published bills).

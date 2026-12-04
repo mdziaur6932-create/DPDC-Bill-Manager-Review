@@ -9,7 +9,7 @@
 
 All helper functions follow this mandatory template:
 - `LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''` (empty search path — strictest hardening)
-- Schema-qualified references for every table, function, type, and extension (`public.property_memberships`, `public.properties`, `public.tenancies`, `auth.uid()`, `pgcrypto.digest`).
+- Schema-qualified references for every table, function, type, and extension (`public.property_memberships`, `public.properties`, `public.tenancies`, `auth.uid()`, `pg_catalog.encode`, `extensions.digest`).
 - Revoke unnecessary `CREATE` on schema `public` from `PUBLIC`.
 - Owned by privileged migration role (`postgres`); `REVOKE ALL ON FUNCTION ... FROM PUBLIC; GRANT EXECUTE ON FUNCTION ... TO authenticated;`
 - Strict `NULL` input checks returning `FALSE` safely (never throwing raw internal errors to callers).
