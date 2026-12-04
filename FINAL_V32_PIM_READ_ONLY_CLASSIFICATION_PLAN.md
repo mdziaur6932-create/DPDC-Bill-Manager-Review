@@ -15,15 +15,18 @@ Before `006_phase_b1_multi_property_security_foundation.sql` is drafted or execu
 5. PIM tables (`personal_information`, `information_categories`, `information_attachments`, `backup_records`) & Storage (`dpdc-attachments`, `dpdc-backups`),
 6. Duplicate/conflicting owner rows and suspended status indicators.
 
-### Classification Buckets & Expected Counts
-Every `public.users` row must land in **exactly one** deterministic bucket:
-- `VALID_LEGACY_OWNER`: Has >= 1 `properties` row and/or 1.0 PIM/backup data, zero Tenant/Manager/conflict/suspended signals.
-- `TENANT_ONLY`: Tenant indicators present, zero owned properties.
-- `MANAGER_ONLY`: Manager indicators present, zero owned properties.
-- `ORPHAN_UNLINKED`: Zero properties, zero PIM/backup data, zero memberships.
-- `DUPLICATE_OR_CONFLICT`: Duplicate owner rows or `properties.owner_id` mismatch.
-- `SUSPENDED_OWNER`: Marked suspended prior to migration.
-- `AMBIGUOUS_UNCLASSIFIED`: Any remaining `public.users` row not cleanly matching the above.
+### Classification Buckets & Expected Counts *(Aligned with v3.3 10-Priority Precedence)*
+Every `public.users` row must land in **exactly one** deterministic bucket evaluated in the exact 10-priority order defined in `FINAL_V33_PIM_CLASSIFICATION_PRECEDENCE_AND_EXCEPTION_RULES.md`:
+1. `DUPLICATE_OR_CONFLICT` -> **FAIL-SAFE ABORT**
+2. `SUSPENDED_OWNER` -> **EXCLUDED from `'active'`**
+3. `VALID_LEGACY_OWNER` (owns `>= 1` non-deleted `public.properties` row, including Owner+Tenant / Owner+Manager) -> **ELIGIBLE for `owner_memberships (status = 'active')`**
+4. `TENANT_AND_MANAGER` -> **EXCLUDED**
+5. `TENANT_ONLY` -> **EXCLUDED**
+6. `MANAGER_ONLY` -> **EXCLUDED**
+7. `PIM_WITHOUT_OWNED_PROPERTY` (1.0 PIM/attachment rows without any owned property) -> **EXCLUDED & EXCEPTION REPORTED** (zero silent Owner promotion)
+8. `ORPHAN_WITH_PARTIAL_HISTORICAL_DATA` -> **EXCLUDED & EXCEPTION REPORTED**
+9. `ORPHAN_UNLINKED` -> **EXCLUDED & EXCEPTION REPORTED**
+10. `AMBIGUOUS_LEGACY` -> **EXCLUDED & ABORTS `006`** until resolved.
 
 ---
 

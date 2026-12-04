@@ -30,7 +30,7 @@
 | `auth_request_started -> auth_result_unknown` | Edge Fn / Watchdog | CAS `G` | Timeout / 5xx / network drop during Auth call | Yes (DB) | **Yes** (uncertain) | Transition to `recovery_required`; block auto-takeover | **`TRUE`** | No | **DENY** |
 | `auth_result_confirmed -> db_completion_pending -> completed` | DB RPC #2 | CAS `G` | `rotation_pending = TRUE`, `fencing_token = G` | **Yes** | No | Rollback keeps `rotation_pending = TRUE` & enters `recovery_required` | **`FALSE` (only on commit)** | **Yes (once)** | **Pending invite/setup** |
 | `auth_result_unknown -> recovery_required` | Edge Fn / DB | CAS `G` | Any uncertain Auth outcome or stale `auth_request_started` | Yes | No | Remains blocked until explicit recovery | **`TRUE`** | No | **DENY** |
-| `recovery_required -> superseded` + new `deny_committed` | Recovery RPC | `G -> G+1` | `is_property_owner`, `now() - updated_at >= 120s` | Yes | No | Reject `409` if `< 120s` drain window not elapsed | **`TRUE`** | No | **DENY** |
+| `recovery_required -> superseded` + new `deny_committed` | Recovery RPC (Owner-authorized) | `G -> G+1` | `is_property_owner`, `is_current_session_valid()` (optional operational rate-limit cooldown only — **never** proof of remote termination) | Yes | No | Rejects unauthorized callers or active rate-limit | **`TRUE`** | No | **DENY** |
 
 ---
 
@@ -45,5 +45,5 @@
 | **Auth API failure with uncertain server outcome** | Treated as `auth_result_unknown` -> `recovery_required`, `rotation_pending = TRUE`. |
 | **DB transaction failure (RPC #2)** | Full PostgreSQL rollback; `rotation_pending` stays `TRUE`; moves to `recovery_required`. |
 | **Duplicate request (`idempotency_key`)** | If `'completed'`, returns `{ status: 'already_completed_rotate_again_if_lost' }`; if active/in-flight, returns `409 Conflict`. |
-| **Worker crash / Process restart** | `auth_request_started` row ages out to `recovery_required`; `rotation_pending` stays `TRUE` (never auto-cleared). |
-| **Recovery worker takeover** | Permitted **only** after `>= 120s` drain window; supersedes `G`, increments to `G+1`, keeps `rotation_pending = TRUE`, synchronously re-rotates Auth password, and clears `rotation_pending` only on confirmed `completed` commit. |
+| **Worker crash / Process restart** | `auth_request_started` row ages into `recovery_required`; `rotation_pending` stays `TRUE` (never auto-cleared). |
+| **Recovery worker takeover (`v3.4` Corrected)** | Explicit **Owner-authorized recovery attempt** (not proof that an earlier GoTrue request terminated): supersedes `G`, increments to `G+1`, keeps `rotation_pending = TRUE`, synchronously re-rotates Auth password (`auth_result_confirmed`), and clears `rotation_pending = FALSE` only on atomic `completed` commit. Residual risk of a late GoTrue overwrite remains bounded by `must_change_password = TRUE` (`FINAL_V34_POST_RECOVERY_ACCOUNT_PROTECTION_MATRIX.md`). |

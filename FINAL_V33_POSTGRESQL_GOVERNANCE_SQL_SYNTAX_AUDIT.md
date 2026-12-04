@@ -55,11 +55,11 @@ BEGIN
     RAISE EXCEPTION 'auth_policy_config row missing';
   END IF;
 
-  -- 4. Immutable audit log in same transaction
-  INSERT INTO public.audit_logs (user_id, action, details)
+  -- 4. Immutable governance audit log in same transaction (v3.4 corrected: dedicated private.auth_policy_audit_logs or 006 nullable user_id + entity_type + details_json; see FINAL_V34_SQL_GOVERNANCE_COMPATIBILITY_CORRECTION.md)
+  INSERT INTO private.auth_policy_audit_logs (action, entity_type, details_json)
   VALUES (
-    NULL,
     'security.auth_policy_max_age_updated',
+    'auth_policy_config',
     pg_catalog.jsonb_build_object(
       'execution_role', v_exec_role,
       'session_user', SESSION_USER::TEXT,

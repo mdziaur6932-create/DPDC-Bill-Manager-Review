@@ -8,7 +8,7 @@
 ## 1. Remaining Residual Risks & Phase B1 Verification Gates
 
 1. **Supabase Auth `updateUserById()` External Fencing Limitation:**
-   - Because GoTrue's `auth.admin.updateUserById()` lacks a conditional fencing token, a delayed worker's HTTP call cannot be cancelled at the Auth server after stale takeover. Mitigated by `rotation_pending = TRUE` fail-closed state, longer stale takeover cooldown (`>= 60s`), and CAS generation checks on RPC #2.
+   - Because GoTrue's `auth.admin.updateUserById()` lacks conditional preconditions, remote cancellation, and execution-lifetime guarantees, no elapsed-time cooldown can prove a delayed call terminated (`FINAL_V33_EXTERNAL_AUTH_RECOVERY_SAFETY_CORRECTION.md`). Mitigated by persistent `rotation_pending = TRUE` on `auth_result_unknown` / `recovery_required`, CAS generation checks on RPC #2, and `must_change_password = TRUE` server-side gating (`FINAL_V34_POST_RECOVERY_ACCOUNT_PROTECTION_MATRIX.md`).
 2. **Live Supabase Verification Required in Phase B1 (Not Provable from Docs Alone):**
    - Exact `auth.role()` / `SESSION_USER` behavior inside `SECURITY DEFINER` governance functions when invoked via `service_role` vs migration runner.
    - Exact privilege grant behavior for `postgres`-owned `SECURITY DEFINER` deletion of `auth.sessions` rows on the target Supabase project.
