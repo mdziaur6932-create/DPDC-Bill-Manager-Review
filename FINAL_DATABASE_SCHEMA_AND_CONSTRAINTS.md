@@ -13,10 +13,10 @@
 2. **`public.owner_memberships`** *(Owner-account metadata only, non-authoritative for per-property RLS)*
    - `id UUID PK`, `user_id UUID NOT NULL UNIQUE REFERENCES public.users(id) ON DELETE CASCADE`, `business_name TEXT NOT NULL DEFAULT ''`, `status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'suspended'))`, `created_at`, `updated_at`.
 3. **`public.property_memberships`** *(SINGLE Authoritative Per-Property Authorization Table)*
-   - `id UUID PK`, `property_id UUID NOT NULL REFERENCES public.properties(id) ON DELETE CASCADE`, `user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE`, `role TEXT NOT NULL CHECK (role IN ('owner', 'tenant', 'manager'))`, `permissions_json JSONB NOT NULL DEFAULT '{}'::JSONB`, `status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'historical', 'inactive', 'pending'))`, `granted_by UUID REFERENCES public.users(id)`, `created_at`, `updated_at`.
+   - `id UUID PK`, `property_id UUID NOT NULL REFERENCES public.properties(id) ON DELETE CASCADE`, `user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE`, `role TEXT NOT NULL CHECK (role IN ('owner', 'tenant', 'manager'))`, `permissions_json JSONB NOT NULL DEFAULT '{}'::JSONB`, `status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'historical', 'suspended', 'inactive', 'pending'))`, `granted_by UUID REFERENCES public.users(id)`, `created_at`, `updated_at`.
    - `UNIQUE (property_id, user_id, role)`.
    - `CHECK (jsonb_typeof(permissions_json) = 'object')`.
-4. **`private.tenant_login_aliases`** *(Private Schema — Never Exposed to PostgREST)*
+4. **`private.tenant_login_aliases`** *(Private Schema — Never Exposed to PostgREST; `REVOKE ALL` from `PUBLIC, anon, authenticated`)*
    - `id UUID PK`, `auth_user_id UUID NOT NULL UNIQUE REFERENCES auth.users(id) ON DELETE CASCADE`, `normalized_username TEXT NOT NULL UNIQUE`, `display_username TEXT NOT NULL`, `created_by_owner_id UUID NOT NULL REFERENCES public.users(id)`, `last_property_id UUID REFERENCES public.properties(id) ON DELETE SET NULL`, `status TEXT NOT NULL DEFAULT 'pending_activation' CHECK (status IN ('pending_activation','active','suspended','archived'))`, `must_change_password BOOLEAN NOT NULL DEFAULT TRUE`, `temp_password_expires_at TIMESTAMPTZ`, `failed_login_attempts INTEGER NOT NULL DEFAULT 0`, `locked_until TIMESTAMPTZ`, `created_at`, `updated_at`.
    - Enforces 1-to-1 alias-to-`auth.users.id`, no password column, and no public email lookup.
 

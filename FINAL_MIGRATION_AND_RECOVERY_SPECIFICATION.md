@@ -35,7 +35,9 @@
 
 ---
 
-## 4. Rollback Strategy
+## 4. Safe Rollback vs Forward-Fix Strategy (`v2.2`)
 
-- **PostgreSQL (`006`):** Strictly additive (`CREATE SCHEMA IF NOT EXISTS private`, `CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`). A paired `006_rollback.sql` drops only newly added `006` tables/columns/functions (including `private.tenant_login_aliases`) without touching 1.0 data.
-- **Dexie (v2):** Re-import pre-migration JSON backup into clean IndexedDB if any local upgrade step fails.
+- **Pre- & Post-Migration Backups:** Capture both a pre-migration JSON/`pg_dump` backup AND an immediate post-migration verified backup.
+- **PostgreSQL (`006`):** Strictly additive (`CREATE SCHEMA IF NOT EXISTS private`, `CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`).
+- **Rollback Permitted Only Before Live Writes:** `006_rollback.sql` is permitted **only** in dry-run/staging or if **zero** post-migration user writes exist in new tables (verified by row-count guard). Once live post-migration records exist, destructive rollback is **forbidden** — use an additive **forward-fix migration** (`006b` / `007`).
+- **Dexie (v2):** Re-import pre-migration JSON backup into clean IndexedDB if local upgrade fails before live writes.

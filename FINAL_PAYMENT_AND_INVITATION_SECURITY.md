@@ -15,15 +15,16 @@ To resolve the prior discrepancy (`payment_corrections` vs `payments.status`), *
   - `parent_payment_id UUID REFERENCES public.payments(id) ON DELETE RESTRICT`
   - `reason TEXT NOT NULL DEFAULT ''`
   - `recorded_by UUID REFERENCES public.users(id)`
-- **Constraints & Immutability:**
-  - `CHECK ((entry_type = 'payment' AND amount_paisa > 0) OR (entry_type = 'reversal' AND amount_paisa < 0) OR (entry_type = 'adjustment' AND amount_paisa <> 0))` — strictly enforces positive payments, negative reversals, and non-zero adjustments at the database level.
-  - `UNIQUE (parent_payment_id) WHERE entry_type = 'reversal'` — prevents duplicate reversal of the same original payment.
+- **Constraints & Immutability (`v2.2` Valid PostgreSQL):**
+  - `CHECK ((entry_type = 'payment' AND amount_paisa > 0) OR (entry_type = 'reversal' AND amount_paisa < 0) OR (entry_type = 'adjustment' AND amount_paisa <> 0))` — strictly enforces positive payments, negative reversals, and non-zero adjustments.
+  - Partial Unique Index (valid PostgreSQL syntax): `CREATE UNIQUE INDEX uniq_single_reversal_per_payment ON public.payments (parent_payment_id) WHERE entry_type = 'reversal' AND deleted_at IS NULL;` — prevents duplicate reversal of the same original payment.
+  - Trigger `trg_validate_payment_ledger` enforces parent-child consistency (`reversal` must target `entry_type = 'payment'` on same `bill_result_id` & `property_id` with `amount_paisa = -parent.amount_paisa`, preventing reversal-of-reversal).
   - `CHECK (entry_type = 'payment' OR (parent_payment_id IS NOT NULL AND length(trim(reason)) >= 3))` — every reversal/adjustment MUST reference the original payment and carry an audit reason.
   - **Trigger `trg_immutable_payments` (`BEFORE UPDATE OR DELETE`):** Blocks ordinary `UPDATE` and `DELETE` on `public.payments` unconditionally, preserving all original payment records forever.
 - **Controlled RPC `public.record_payment_correction(p_original_payment_id UUID, p_new_amount_paisa BIGINT, p_reason TEXT)`:**
   - `SECURITY DEFINER`, `SET search_path = ''`, schema-qualified `public.*` objects, `REVOKE ALL FROM PUBLIC`, `GRANT EXECUTE TO authenticated`.
   - Verifies `public.is_property_owner(orig.property_id)` (Tenants denied).
-  - Prevents double-reversal of an already-reversed payment (`SELECT ... FOR UPDATE`).
+  - Locks both target `payments` and `bill_results` rows via `SELECT ... FOR UPDATE` to prevent concurrent double-reversals.
   - Inserts a `'reversal'` row (`-orig.amount_paisa`) and, if `p_new_amount_paisa > 0`, inserts a new `'payment'` row, then updates `bill_results.bill_status` (`partially_paid` / `paid`) and logs `payments.correct` in `public.audit_logs`.
 - **Balance Reconciliation:** `paid_paisa = COALESCE(SUM(amount_paisa), 0)` for `bill_result_id` (`deleted_at IS NULL`); `outstanding_paisa = GREATEST(0, total_bill_paisa - paid_paisa)`.
 

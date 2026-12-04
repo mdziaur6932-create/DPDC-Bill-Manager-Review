@@ -34,8 +34,9 @@ Because Supabase Auth `signInWithPassword` requires an email or phone (not an ar
    - Edge Function calls `supabaseAnonClient.auth.signInWithPassword({ email: verifiedGmail, password })`.
    - On failure: increment `failed_login_attempts` (without leaking whether alias existed) and return generic `"Invalid login credentials"`.
    - On success: reset `failed_login_attempts = 0`, log `auth.username_login_success` (logging `auth_user_id` only — **never** logging passwords, tokens, or raw secrets), and return `{ session, must_change_password }` to the client.
-7. **First-Login Mandatory Password Change:**
-   - If `must_change_password = TRUE`, the client routes strictly to `ForcePasswordChangeScreen` before mounting any Tenant data or dashboard, calling `supabase.auth.updateUser({ password: newPassword })` and clearing `must_change_password` via authenticated RPC.
+7. **First-Login Mandatory Password Change (`v2.2` Server-Side Enforced):**
+   - If `must_change_password = TRUE`, `public.has_completed_password_setup()` returns `FALSE` in PostgreSQL RLS, blocking **all** Tenant API reads/writes for both Method A and Method B (React `ForcePasswordChangeScreen` is UI only).
+   - Clearing `must_change_password = FALSE` occurs server-side only after verified password update, revoking prior sessions (`scope: 'others'`) and purging pre-change local Dexie state.
 
 ---
 
@@ -43,14 +44,14 @@ Because Supabase Auth `signInWithPassword` requires an email or phone (not an ar
 
 1. Tenant enters their Gmail address (`email.trim().toLowerCase()`) and password.
 2. Client calls `supabase.auth.signInWithPassword({ email, password })` directly.
-3. Session resolver verifies `user.email_confirmed_at` (confirmed server-side via `auth.users` in RLS/RPCs, never trusting JWT email claim alone).
-4. If Gmail is unverified or Tenant membership is `'suspended'`/`'pending_activation'`, access to Tenant resources is denied.
+3. Session resolver verifies `user.email_confirmed_at` (confirmed server-side via `auth.users` in RLS/RPCs, never trusting JWT email claim alone) and `public.has_completed_password_setup()`.
+4. If Gmail is unverified or Tenant membership for a property is `'suspended'`/`'pending_activation'`, access to that property's Tenant resources is denied.
 
 ---
 
 ## 4. Private Login Alias Schema (`private.tenant_login_aliases`)
 
-**Why `private` schema (not `public`)?** Tables in `private` are **never** exposed by Supabase PostgREST Data API, eliminating any possibility of public username-to-email enumeration.
+**Why `private` schema + explicit revocations?** PostgREST Exposed Schemas is verified to contain `public` only (never `private`), and `REVOKE ALL ON SCHEMA private` + `REVOKE ALL ON ALL TABLES IN SCHEMA private` from `PUBLIC, anon, authenticated` blocks direct SQL/API access, leaving `service_role` Edge Functions as the sole reader/writer.
 
 | Column | Type & Constraints | Purpose |
 | :--- | :--- | :--- |

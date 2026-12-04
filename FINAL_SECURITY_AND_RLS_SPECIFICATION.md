@@ -22,8 +22,9 @@ All helper functions follow this mandatory template:
 ### 1.2 `public.can_access_tenancy(p_tenancy_id UUID) RETURNS BOOLEAN`
 - Replaces `is_active_tenant_of_tenancy()` to match exact semantics.
 - Returns `FALSE` if `auth.uid() IS NULL OR p_tenancy_id IS NULL`.
+- **Mandatory Password Setup Gate (`v2.2`):** Also requires `public.has_completed_password_setup()` (`must_change_password = FALSE`) so direct API calls before first-login password change are denied.
 - Returns `TRUE` iff `EXISTS (SELECT 1 FROM public.tenancies t JOIN public.property_memberships pm ON pm.property_id = t.property_id AND pm.user_id = auth.uid() WHERE t.id = p_tenancy_id AND t.tenant_user_id = auth.uid() AND t.deleted_at IS NULL AND pm.role = 'tenant' AND pm.status IN ('active', 'historical'))`.
-- Allows a tenant to read their own **active or historical ended** tenancy records (`status = 'historical'` after move-out), while strictly blocking active-only features (`announcements` / new writes) and blocking any other tenant's tenancy on the same unit.
+- Allows a tenant to read their own **active or historical ended** tenancy records (`status = 'historical'` after move-out), while `pm.status = 'suspended'` immediately denies that property without affecting other properties.
 
 ### 1.3 `public.is_authorized_manager(p_property_id UUID, p_permission_key TEXT) RETURNS BOOLEAN`
 - **Hard-Denied Sensitive Keys:** If `p_permission_key` is not in the explicit non-sensitive allowlist (`'view_reports'`, `'enter_readings'`, `'prepare_draft_bills'`, `'record_payments'`, `'manage_tenants'`), returns **`FALSE`** immediately. Manager can **never** exceed Owner or gain `approve_bill`, `publish_bill`, `revise_bill`, `void_bill`, `delete_property`, or `manage_tariffs`.
