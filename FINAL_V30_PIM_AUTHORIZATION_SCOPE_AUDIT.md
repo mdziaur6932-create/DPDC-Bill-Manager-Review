@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — v3.0 PIM Authorization Scope & Zero-Regression Audit
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `3.0` (Documentation-Only Specification — Phase B1 NOT Approved)
+**Document Version:** `3.0` *(Updated in `v3.1` by `FINAL_V31_PIM_BACKFILL_PRECONDITION_AUDIT.md` requiring pre-migration `public.users` classification & fail-safe abort on ambiguous/conflicting accounts — Phase B1 NOT Approved)*
 
 ---
 

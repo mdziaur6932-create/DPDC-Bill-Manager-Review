@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — v3.0 Policy-by-Policy RLS & Storage Matrix
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `3.0` (Documentation-Only Specification — Phase B1 NOT Approved)
+**Document Version:** `3.0` *(Expanded into the exhaustive non-grouped inventory in `FINAL_V31_EXHAUSTIVE_RLS_STORAGE_POLICY_INVENTORY.md` — Phase B1 NOT Approved)*
 
 > **Evidence Distinction:**  
 > - **Inspected (`001`–`005`):** Directly verified in `database/migrations/001_initial_schema.sql`–`005_phase11_cloud_sync_rls_storage.sql`. Currently uses `auth.uid() = user_id` / `auth.uid() = id` / `storage.foldername(name)[1]` without multi-property or `is_current_session_valid()` checks.  

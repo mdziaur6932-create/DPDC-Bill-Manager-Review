@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — v3.0 Auth Configuration Freshness Governance
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `3.0` (Documentation-Only Specification — Phase B1 NOT Approved)
+**Document Version:** `3.0` *(Updated in `v3.1` by `FINAL_V31_AUTH_CONFIG_PROCEDURE_SECURITY_AUDIT.md`: `SET search_path = ''`, trusted `current_user`/`auth.role()` instead of spoofable `p_actor`, `config_version`, and live-Supabase verification gates — Phase B1 NOT Approved)*
 
 ---
 

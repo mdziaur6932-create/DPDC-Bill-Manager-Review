@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — v3.0 Temporary Credential Rotation Saga & Recovery
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `3.0` (Documentation-Only Specification — Phase B1 NOT Approved)
+**Document Version:** `3.0` *(Superseded on pre-Auth deny-state ordering & fencing by `FINAL_V31_CREDENTIAL_ROTATION_FAIL_CLOSED_CORRECTION.md` and `FINAL_V31_ROTATION_CONCURRENCY_AND_FENCING_AUDIT.md` — Phase B1 NOT Approved)*
 
 ---
 

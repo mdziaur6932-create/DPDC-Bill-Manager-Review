@@ -15,7 +15,7 @@ All helper functions follow this mandatory template:
 - Strict `NULL` input checks returning `FALSE` safely (never throwing raw internal errors to callers).
 
 ### 1.1 `public.is_property_owner(p_property_id UUID) RETURNS BOOLEAN`
-- Returns `FALSE` if `auth.uid() IS NULL OR p_property_id IS NULL` OR `NOT public.is_current_session_valid()` (`v2.5` `auth.sessions` + `min_session_created_at` check).
+- Returns `FALSE` if `auth.uid() IS NULL OR p_property_id IS NULL` OR `NOT public.is_current_session_valid()` (`v2.5`–`v3.1` `auth.sessions` + `min_session_created_at` + `rotation_pending IS NOT TRUE` + freshness `<= pg_catalog.now()` check; see `FINAL_V31_EXHAUSTIVE_RLS_STORAGE_POLICY_INVENTORY.md`).
 - Checks **both** `public.property_memberships` (`property_id = p_property_id AND user_id = auth.uid() AND role = 'owner' AND status = 'active'`) **and** `public.properties` (`id = p_property_id AND deleted_at IS NULL`).
 - **Conflict Rule:** If `p.owner_id IS NOT NULL AND p.owner_id <> auth.uid()`, returns **`FALSE` (DENY)** even if a stale membership row exists — conflicting ownership never grants access.
 
