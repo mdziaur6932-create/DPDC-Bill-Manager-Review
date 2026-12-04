@@ -27,6 +27,6 @@
 
 ## 3. Manual Dashboard Drift Detection & Failed Sync Response
 
-- **Periodic Reconciliation Job (Scheduled CI / Admin Cron):** Periodically calls `GET /v1/projects/{ref}/config/auth`, computes the live checksum, and compares it with `private.auth_policy_config.config_checksum` (also flagging stale `updated_at` older than the reconciliation SLA).
+- **Periodic Reconciliation Job (Scheduled CI / Admin Cron) *(v2.9 Freshness Gate)*:** Periodically calls `GET /v1/projects/{ref}/config/auth`, computes the live checksum, and compares it with `private.auth_policy_config.config_checksum`. Per `FINAL_V29_AUTH_CONFIG_FRESHNESS_AND_DRIFT_CONTROL.md`, `is_current_session_valid()` also enforces `(last_verified_at + max_verification_age) >= pg_catalog.now()`, so any missed sync, API outage, or stale `updated_at` fails CLOSED even if `is_verified` remained `TRUE`.
 - **Drift / Unauthorized Change / Sync Failure:** If live Dashboard settings differ from `private.auth_policy_config`, or if synchronization fails/is interrupted halfway, the job immediately sets `is_verified = FALSE` and alerts the Owner — failing **CLOSED** (`is_current_session_valid()` returns `FALSE`) until verified reconciliation succeeds.
 - **Configuration Rollback:** Roll back Auth settings via `PATCH /v1/projects/{ref}/config/auth` and execute Steps 1–7 (never decrementing `config_version`; always incrementing monotonically for auditability).

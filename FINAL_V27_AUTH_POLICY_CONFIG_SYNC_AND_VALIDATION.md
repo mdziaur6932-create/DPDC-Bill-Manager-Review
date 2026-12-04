@@ -26,7 +26,7 @@ To distinguish **intentionally disabled** timeouts from a **missing, stale, or u
 ## 2. Fail-Closed Evaluation Rules in `public.is_current_session_valid()`
 
 1. `SELECT * INTO v_cfg FROM private.auth_policy_config WHERE id = TRUE;`
-2. **Missing / Unverified Row:** `IF NOT FOUND OR v_cfg.is_verified IS NOT TRUE THEN RETURN FALSE; END IF;` — missing or unverified configuration **fails CLOSED**, never silently treating it as "unconfigured".
+2. **Missing / Unverified / Stale Row (`v2.9`):** `IF NOT FOUND OR v_cfg.is_verified IS NOT TRUE OR v_cfg.last_verified_at IS NULL OR v_cfg.max_verification_age IS NULL OR (v_cfg.last_verified_at + v_cfg.max_verification_age) < pg_catalog.now() THEN RETURN FALSE; END IF;` — missing, unverified, or stale configuration **fails CLOSED**.
 3. **Timebox Check:** If `v_cfg.timebox_mode = 'enforced'`, require `(s.created_at + v_cfg.max_session_lifetime) > pg_catalog.now()`.
 4. **Inactivity Check:** If `v_cfg.inactivity_mode = 'enforced'`, require `(COALESCE(s.refreshed_at, s.created_at) + v_cfg.inactivity_timeout) > pg_catalog.now()`. *(Corrected in `v2.8` from `pg_catalog.coalesce` to valid `COALESCE` per `FINAL_V28_POSTGRESQL_SQL_SYNTAX_AUDIT.md`.)*
 
