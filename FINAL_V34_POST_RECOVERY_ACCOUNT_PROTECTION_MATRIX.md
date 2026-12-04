@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — v3.4 Post-Recovery Account Protection Matrix
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `3.4` (Documentation-Only Specification — Phase B1 NOT Approved)
+**Document Version:** `3.4` *(Updated in `v3.5` by `FINAL_V35_POST_ACTIVATION_LATE_AUTH_MUTATION_AUDIT.md`, `FINAL_V35_TENANT_IDENTITY_REPLACEMENT_ARCHITECTURE.md`, and `FINAL_V35_SIGNED_URL_REVOCATION_AND_OFFLINE_CACHE_AUDIT.md`: `must_change_password = TRUE` protects pre-activation only; `auth_result_unknown` requires Tenant Identity Replacement to protect post-activation, and already-issued 60s signed URLs bypass Storage RLS until expiry — Phase B1 NOT Approved)*
 
 ---
 

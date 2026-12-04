@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — v3.3 External Auth Recovery Safety Correction
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `3.3` (Documentation-Only Correction — Phase B1 NOT Approved)
+**Document Version:** `3.3` *(Extended in `v3.5` by `FINAL_V35_POST_ACTIVATION_LATE_AUTH_MUTATION_AUDIT.md` & `FINAL_V35_TENANT_IDENTITY_REPLACEMENT_ARCHITECTURE.md`: post-activation protection requires Tenant Identity Replacement on `auth_result_unknown` — Phase B1 NOT Approved)*
 
 ---
 

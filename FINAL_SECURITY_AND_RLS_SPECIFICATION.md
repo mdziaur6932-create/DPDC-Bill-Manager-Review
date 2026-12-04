@@ -47,4 +47,4 @@ All helper functions follow this mandatory template:
 - **`dpdc-bill-pdfs`:** Canonical object path: `property/{property_id}/tenancy/{tenancy_id}/bill/{bill_result_id}.pdf`.
   - **Owner:** `SELECT/INSERT` on `is_property_owner(folder[2]::uuid)`; **no arbitrary UPDATE/DELETE** of published bill PDFs (new revisions write a versioned filename `bill/{bill_result_id}_v{rev}.pdf`).
   - **Tenant:** `SELECT` only when `can_access_tenancy(folder[4]::uuid)` AND the corresponding `public.bill_results` row is `bill_status IN ('published', 'partially_paid', 'paid')`.
-  - **Signed URLs:** Generated server-side / authenticated client via `createSignedUrl(path, 60)` (60-second expiry); object ID guessing fails RLS `SELECT` check on `storage.objects`.
+  - **Signed URLs:** Generated server-side / authenticated client via `createSignedUrl(path, 60)` (60-second expiry); object ID guessing fails RLS `SELECT` check at creation time (`storage.objects`). *(Note: per `FINAL_V35_SIGNED_URL_REVOCATION_AND_OFFLINE_CACHE_AUDIT.md`, once issued, signed URLs bypass Storage RLS for up to 60s even if sessions are revoked.)*
