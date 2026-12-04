@@ -1,0 +1,21 @@
+# DPDC Bill Manager 2.0 — Phase A Review Findings & Architectural Corrections
+
+**Project Root:** `D:\All APK\DPDC`  
+**Review Date:** 2026-12-04  
+**Mode:** Read-Only Architecture Revision (zero source code, Dexie, SQL, or build changes).
+
+---
+
+## 1. Summary of Owner Review Findings
+
+Following the Owner's review of the initial nine Phase A documents in `docs/upgrade-reports/`, seven critical architectural, security, sequencing, schema, and migration gaps were identified and corrected in this revision:
+
+| # | Area | Original Phase A Recommendation | Problem Identified | Revised Recommendation |
+| :---: | :--- | :--- | :--- | :--- |
+| **1** | **Security & RLS Sequencing** | Placed Supabase RLS, Storage policies, and 2-account live testing in **Phase G** (after building Auth in Phase C, Billing in E, Tenant Dashboard in F). | Deferring RLS and account isolation until Phase G leaves Tenant views and multi-user data without backend enforcement during Phases C–F. | **Move Security & RLS Foundations to Phase B/C:** Auth identity binding, Dexie account isolation, repository guards, AND PostgreSQL RLS policies + 2-account RLS tests must be implemented and verified **before** any Tenant UI or Tenant data access is enabled. |
+| **2** | **Identity Mapping** | Assumed `userId` in `UserContext` could simply switch to `auth.uid()`, without addressing existing `dpdc_local_user_id` records. | `dpdc_local_user_id` (`localStorage` random UUID), existing Dexie `user_id`, Supabase `auth.uid()`, and `public.users.id` are **not** the same UUID. Blindly switching breaks access to existing 1.0 local data or fails RLS (`auth.uid() = user_id`). | Introduce an explicit, Owner-verified **Identity Mapping & Workspace Adoption** workflow (`local_owner_id` → `auth.uid()`), flagging any unverified or mismatched UUIDs for explicit Owner confirmation before migration. |
+| **3** | **`users` vs `profiles` Naming** | Proposed `profiles` alongside existing `public.users`. | `001_initial_schema.sql` (L17–25) already defines `public.users(id REFERENCES auth.users(id))` referenced by 24 tables. Adding `profiles` creates duplicate-table ambiguity. | **Keep `public.users`** as the single canonical profile table; extend it in-place with `phone` and `account_type`/`default_role` without duplicating `profiles`. |
+| **4** | **`owner_memberships` vs `property_memberships`** | Proposed both `owner_memberships` and `property_memberships` without clear authority rules. | Overlapping membership tables risk conflicting ownership checks and recursive RLS policies. | Define `owner_memberships` strictly as Owner-account capability/billing-group metadata (1:1 or N:1 with Owner user), while **`property_memberships`** is the **single authoritative source** of per-property access (`owner`, `tenant`, `manager` with default `{}` permissions). |
+| **5** | **Billing Status & Payment Reversals** | Proposed expanding `bill_results` statuses and adding `bill_revisions`, while `billing_cycles` already had 7 statuses (`003`). | `billing_cycles.status` vs `bill_results.bill_status` lifecycle boundaries and payment reversal/correction rules needed strict alignment. | Separate `billing_cycles.status` (cycle workflow) from `bill_results.bill_status` (per-bill collection lifecycle), enforce `ON DELETE RESTRICT` on finalized financials, and add audited `payment_corrections` / `status` (`recorded` \| `corrected` \| `reversed`). |
+| **6** | **Migration Verification** | Relied mainly on `COUNT(*)` and `SUM(total_bill_paisa)` parity. | Record counts and sums alone cannot detect broken foreign keys, orphaned submeters, wrong resident-to-unit links, or corrupted `snapshot_json`. | Require pre-migration backup, verified identity mapping, Owner-confirmed resident/unit & submeter/unit mappings, UUID & FK integrity checks, snapshot JSON parity, and tested rollback before commit. |
+| **7** | **`sync_metadata` SQL/TS Drift** | Noted drift (`restore`, `permanent_delete`, `failed`) without a concrete migration fix. | `001_initial_schema.sql` (L317, L320) restricts `operation` to `('upsert','delete')` and `sync_status` to `('pending','synced','conflict')`. | Include a backward-compatible `ALTER TABLE public.sync_metadata` constraint update in the next SQL migration (`006`) aligned with `src/types/database.ts`. |

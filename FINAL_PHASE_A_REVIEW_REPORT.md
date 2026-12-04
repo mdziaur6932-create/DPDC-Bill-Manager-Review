@@ -1,15 +1,19 @@
 # DPDC Bill Manager 2.0 — Final Phase A Review Report
 
 **Project Root:** `D:\All APK\DPDC`  
-**Status:** Read-Only Architecture & Security Hardening Complete — **Phase B NOT Started (Awaiting Explicit Owner Approval)**
+**Document Version:** `2.1` (Updated with Dual Auth & Final Security Hardening)  
+**Status:** Read-Only Architecture & Security Hardening Complete — **Phase B1 NOT Started (Awaiting Explicit Owner Approval)**
 
 ---
 
 ## 1. Summary of Remaining Issues Resolved in This Final Package
 
 1. **`SECURITY DEFINER` Function Hardening & Naming Alignment:**
-   - Fixed `search_path = pg_catalog, public`, schema-qualified `public.*` references, `REVOKE ALL ... FROM PUBLIC`, explicit `GRANT EXECUTE ... TO authenticated`, strict NULL/UUID validation, and `EXCEPTION` safe-deny handling.
-   - Renamed `is_active_tenant_of_tenancy()` to **`public.can_access_tenancy(p_tenancy_id UUID)`** so the name accurately reflects authorized access to both active and own historical ended tenancies (while strictly blocking any other tenant's tenancy).
+   - Fixed **`SET search_path = ''`** (empty search path) with full schema-qualification (`public.*`, `auth.*`, `pgcrypto.*`), revoked unnecessary `CREATE` on `public` from `PUBLIC`, `REVOKE ALL ... FROM PUBLIC`, explicit `GRANT EXECUTE ... TO authenticated`, strict NULL/UUID validation, and `EXCEPTION` safe-deny handling.
+   - Renamed `is_active_tenant_of_tenancy()` to **`public.can_access_tenancy(p_tenancy_id UUID)`** so the name accurately reflects authorized access to both active and own historical ended tenancies (`property_memberships.status IN ('active', 'historical')`), while strictly blocking any other tenant's tenancy.
+2. **Dual Authentication Architecture (User ID + Password & Verified Gmail + Password):**
+   - Both login methods authenticate the **single canonical `auth.users.id`** via Supabase Email/Password Auth (no Google OAuth, no second Auth user, no second password store).
+   - Method A (`User ID + Password`) resolves `private.tenant_login_aliases` via a protected `tenant-username-login` Edge Function (holding `service_role` server-side only, never in client/native bundles) with rate-limiting, lockout, generic errors, and zero enumeration. See `FINAL_AUTHENTICATION_AND_DUAL_LOGIN_SPECIFICATION.md`.
 2. **Single Authoritative Owner Authorization (`property_memberships`):**
    - `public.property_memberships` (`role = 'owner'`, `status = 'active'`) is the **sole authoritative source** of property ownership.
    - Legacy `properties.owner_id` is retained only for backward compatibility and kept in sync via trigger/RPC; **if `properties.owner_id` and `property_memberships` conflict, `is_property_owner()` returns `FALSE` (DENY)** — never auto-granting ownership.

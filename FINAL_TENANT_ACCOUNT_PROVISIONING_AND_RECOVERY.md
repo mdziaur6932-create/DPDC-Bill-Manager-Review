@@ -1,0 +1,38 @@
+# DPDC Bill Manager 2.0 — Final Tenant Account Provisioning & Password Lifecycle
+
+**Project Root:** `D:\All APK\DPDC`  
+**Document Version:** `2.1` (Read-Only Architecture Specification)
+
+---
+
+## 1. End-to-End Owner-Created Tenant Provisioning & Activation Workflow
+
+1. **Owner Selects Target:** Owner selects `Property`, `Floor`, `Unit`, and enters Tenant `Full Name`, mandatory `Gmail Address` (`*@gmail.com` or valid Gmail domain validated), and desired `User ID`.
+2. **Privacy-Safe Uniqueness Check:** Owner calls `SECURITY DEFINER` RPC `public.check_username_available(p_username TEXT)` → returns only `{ available: boolean }` (never discloses who owns a taken alias or any email).
+3. **Server-Side Provisioning (`provision-tenant-account` Edge Function):**
+   - Verifies caller is `is_property_owner(property_id)` and target `unit_id` has no conflicting active tenancy.
+   - Generates a **cryptographically random temporary password** (14+ chars, mixed classes) and creates/links the canonical `auth.users` account (if new, `email_confirm: false` until verified).
+   - Inserts `private.tenant_login_aliases` (`status = 'pending_activation'`, `must_change_password = TRUE`, `temp_password_expires_at = NOW() + INTERVAL '72 hours'`).
+   - Inserts `tenancies` (`status = 'pending'`) and `tenant_invitations` (`SHA-256(raw_token)`, `status = 'pending'`, 7-day expiry).
+   - **Important:** Tenant membership is **NOT** activated on creation; it remains `'pending'` until Gmail verification + invitation acceptance complete.
+4. **One-Time Credential Delivery:** The temporary password is displayed **once** to the Owner (with a copy button, never stored in DB or `audit_logs`) to share securely with the Tenant alongside the verification/invitation link.
+5. **Gmail Verification & Invitation Acceptance:**
+   - Tenant clicks the Gmail verification link (confirming `auth.users.email_confirmed_at IS NOT NULL`) and accepts the invitation via `public.accept_tenant_invitation(p_raw_token)`.
+   - The atomic RPC verifies `email_confirmed_at IS NOT NULL` + email match in `auth.users`, activates `tenancies` (`status = 'active'`), `property_memberships` (`role = 'tenant'`, `status = 'active'`), and `private.tenant_login_aliases` (`status = 'active'`).
+6. **Mandatory First-Login Password Change:**
+   - Tenant logs in with `User ID + Temporary Password` (or verified Gmail + Temporary Password).
+   - `must_change_password = TRUE` forces immediate password update (`supabase.auth.updateUser({ password })`), which clears `must_change_password = FALSE` and revokes prior sessions (`auth.signOut({ scope: 'others' })`).
+   - **Owner Blindness:** Once changed, the Owner can **never** read, retrieve, or view the Tenant's permanent password.
+
+---
+
+## 2. Password, Recovery & Account Lifecycle Operations
+
+| Lifecycle Event | Mechanism & Security Rule |
+| :--- | :--- |
+| **Permanent Password Update** | Tenant uses in-app `Change Password` → `supabase.auth.updateUser({ password })` → revokes other active sessions. |
+| **Password Reset (Forgot Password)** | Uses Supabase Auth `resetPasswordForEmail(verifiedGmail)` — sent **only** to the verified Gmail address (never to an unverified email or shown to the Owner). |
+| **Lost User ID Recovery** | Tenant signs in via **Method B (Verified Gmail + Password)** and views their own `display_username` in Profile/Settings, or uses a generic `"Send User ID reminder to verified Gmail"` endpoint (always returns generic `"If an account matches, an email has been sent"`). |
+| **Gmail Change & Reverification** | Tenant initiates email change via `supabase.auth.updateUser({ email: newGmail })`. Until the new Gmail is confirmed (`email_confirmed_at` updated / `new_email` cleared), elevated/invitation actions are blocked and `accept_tenant_invitation` rejects unverified email changes. |
+| **Account Suspension & Reactivation** | Owner can set `property_memberships.status = 'inactive'` and (if sole tenant) `private.tenant_login_aliases.status = 'suspended'`, immediately blocking both Username Login and RLS data access and revoking active refresh tokens. |
+| **Session Revocation** | Password change, suspension, move-out, or explicit `Sign Out Everywhere` triggers session revocation (`signOut({ scope: 'global' })`) and purges local Dexie caches for that user. |

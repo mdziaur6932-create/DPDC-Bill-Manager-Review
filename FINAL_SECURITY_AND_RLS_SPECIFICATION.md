@@ -8,8 +8,9 @@
 ## 1. Hardened `SECURITY DEFINER` Helper Functions
 
 All helper functions follow this mandatory template:
-- `LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = pg_catalog, public`
-- Schema-qualified references (`public.property_memberships`, `public.properties`, `public.tenancies`, `auth.uid()`).
+- `LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''` (empty search path — strictest hardening)
+- Schema-qualified references for every table, function, type, and extension (`public.property_memberships`, `public.properties`, `public.tenancies`, `auth.uid()`, `pgcrypto.digest`).
+- Revoke unnecessary `CREATE` on schema `public` from `PUBLIC`.
 - Owned by privileged migration role (`postgres`); `REVOKE ALL ON FUNCTION ... FROM PUBLIC; GRANT EXECUTE ON FUNCTION ... TO authenticated;`
 - Strict `NULL` input checks returning `FALSE` safely (never throwing raw internal errors to callers).
 
@@ -21,8 +22,8 @@ All helper functions follow this mandatory template:
 ### 1.2 `public.can_access_tenancy(p_tenancy_id UUID) RETURNS BOOLEAN`
 - Replaces `is_active_tenant_of_tenancy()` to match exact semantics.
 - Returns `FALSE` if `auth.uid() IS NULL OR p_tenancy_id IS NULL`.
-- Returns `TRUE` iff `EXISTS (SELECT 1 FROM public.tenancies t JOIN public.property_memberships pm ON pm.property_id = t.property_id AND pm.user_id = auth.uid() WHERE t.id = p_tenancy_id AND t.tenant_user_id = auth.uid() AND t.deleted_at IS NULL AND pm.role = 'tenant' AND pm.status = 'active')`.
-- Allows a tenant to read their own **active or historical ended** tenancy records, while strictly blocking any other tenant's tenancy on the same unit.
+- Returns `TRUE` iff `EXISTS (SELECT 1 FROM public.tenancies t JOIN public.property_memberships pm ON pm.property_id = t.property_id AND pm.user_id = auth.uid() WHERE t.id = p_tenancy_id AND t.tenant_user_id = auth.uid() AND t.deleted_at IS NULL AND pm.role = 'tenant' AND pm.status IN ('active', 'historical'))`.
+- Allows a tenant to read their own **active or historical ended** tenancy records (`status = 'historical'` after move-out), while strictly blocking active-only features (`announcements` / new writes) and blocking any other tenant's tenancy on the same unit.
 
 ### 1.3 `public.is_authorized_manager(p_property_id UUID, p_permission_key TEXT) RETURNS BOOLEAN`
 - **Hard-Denied Sensitive Keys:** If `p_permission_key` is not in the explicit non-sensitive allowlist (`'view_reports'`, `'enter_readings'`, `'prepare_draft_bills'`, `'record_payments'`, `'manage_tenants'`), returns **`FALSE`** immediately. Manager can **never** exceed Owner or gain `approve_bill`, `publish_bill`, `revise_bill`, `void_bill`, `delete_property`, or `manage_tariffs`.
