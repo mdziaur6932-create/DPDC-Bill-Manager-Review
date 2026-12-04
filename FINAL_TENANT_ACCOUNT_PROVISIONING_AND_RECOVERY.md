@@ -14,6 +14,7 @@
    - Generates a **cryptographically random temporary password** (14+ chars, mixed classes) and creates/links the canonical `auth.users` account (if new, `email_confirm: false` until verified).
    - Atomically inserts `private.user_session_controls` (`auth_user_id`, `min_session_created_at = '1970-01-01T00:00:00Z'`, `ON CONFLICT DO NOTHING`) and `private.tenant_login_aliases` (`status = 'pending_activation'`, `must_change_password = TRUE`, `temp_password_expires_at = NOW() + INTERVAL '72 hours'`). If control-row initialization fails, the entire transaction rolls back.
    - Inserts `tenancies` (`status = 'pending'`) and `tenant_invitations` (`SHA-256(raw_token)`, `status = 'pending'`, 7-day expiry).
+   - **Cross-Service Atomicity (`v2.8`):** Auth Admin `createUser` and PostgreSQL provisioning are separate service calls; if DB provisioning fails, the Edge Function executes compensating `auth.admin.deleteUser()` (or logs `provisioning.orphaned_auth_user` with 0 RLS access) per `FINAL_V28_AUTH_PROVISIONING_ATOMICITY_AND_RECOVERY.md`.
    - **Important:** Tenant membership is **NOT** activated on creation; it remains `'pending'` until Gmail verification + invitation acceptance complete.
 4. **One-Time Credential Delivery:** The temporary password is displayed **once** to the Owner (with a copy button, never stored in DB or `audit_logs`) to share securely with the Tenant alongside the verification/invitation link.
 5. **Gmail Verification, Login & Scoped Invitation Acceptance (`v2.3` Deadlock-Free):**

@@ -28,10 +28,10 @@ To distinguish **intentionally disabled** timeouts from a **missing, stale, or u
 1. `SELECT * INTO v_cfg FROM private.auth_policy_config WHERE id = TRUE;`
 2. **Missing / Unverified Row:** `IF NOT FOUND OR v_cfg.is_verified IS NOT TRUE THEN RETURN FALSE; END IF;` — missing or unverified configuration **fails CLOSED**, never silently treating it as "unconfigured".
 3. **Timebox Check:** If `v_cfg.timebox_mode = 'enforced'`, require `(s.created_at + v_cfg.max_session_lifetime) > pg_catalog.now()`.
-4. **Inactivity Check:** If `v_cfg.inactivity_mode = 'enforced'`, require `(pg_catalog.coalesce(s.refreshed_at, s.created_at) + v_cfg.inactivity_timeout) > pg_catalog.now()`.
+4. **Inactivity Check:** If `v_cfg.inactivity_mode = 'enforced'`, require `(COALESCE(s.refreshed_at, s.created_at) + v_cfg.inactivity_timeout) > pg_catalog.now()`. *(Corrected in `v2.8` from `pg_catalog.coalesce` to valid `COALESCE` per `FINAL_V28_POSTGRESQL_SQL_SYNTAX_AUDIT.md`.)*
 
 ---
 
 ## 3. Dashboard Sync & Deployment/CI Verification Gate
-- **Honest Limitation:** Supabase GoTrue does not automatically push Dashboard Auth settings into PostgreSQL.
-- **Sync & Verification Workflow:** During deployment/CI (and whenever Dashboard Auth settings change), a privileged deployment script queries Supabase Management API / `supabase/config.toml` Auth settings, computes `config_checksum`, updates `private.auth_policy_config`, and sets `is_verified = TRUE` only after verifying checksum parity. If sync fails, `is_verified` remains `FALSE` and sensitive access stays disabled.
+- **Honest Limitation:** Supabase GoTrue does not automatically push Dashboard Auth settings into PostgreSQL, and a checksum stored in Postgres does not by itself prove Dashboard parity.
+- **Sync & Verification Workflow (`v2.8`):** See `FINAL_V28_AUTH_POLICY_CONFIG_INTEGRITY.md` for the 7-step unverify-before-change procedure using `GET /v1/projects/{ref}/config/auth` (`sessions_timebox`, `sessions_inactivity_timeout`) and scheduled drift reconciliation. If sync fails, `is_verified` stays `FALSE` (fail-closed).
