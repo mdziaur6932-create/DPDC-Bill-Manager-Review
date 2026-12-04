@@ -24,11 +24,12 @@ Instead of relying on refresh-token revocation or 1-second-granularity `iat` alo
    - `min_session_created_at TIMESTAMPTZ NOT NULL DEFAULT '1970-01-01T00:00:00Z'` (microsecond precision)
    - `updated_at TIMESTAMPTZ NOT NULL DEFAULT pg_catalog.now()`
    - Protected by `REVOKE ALL ON SCHEMA private` / `ALL TABLES IN SCHEMA private` from `PUBLIC, anon, authenticated`.
-2. **RLS Helper `public.is_current_session_valid() RETURNS BOOLEAN`:**
-   - Extracts `v_session_id := pg_catalog.nullif(auth.jwt() ->> 'session_id', '')::UUID;`
+2. **RLS Helper `public.is_current_session_valid() RETURNS BOOLEAN` (`v2.6` Updated):**
+   - Extracts `v_session_id := NULLIF(auth.jwt() ->> 'session_id', '')::UUID;` *(valid SQL syntax; `pg_catalog.nullif` from v2.5 is superseded per `FINAL_V26_SQL_AND_AUTH_SCHEMA_AUDIT.md`)*.
    - Queries `auth.sessions s` where `s.id = v_session_id AND s.user_id = auth.uid() AND (s.not_after IS NULL OR s.not_after > pg_catalog.now())`.
    - Checks `NOT EXISTS (SELECT 1 FROM private.user_session_controls usc WHERE usc.auth_user_id = auth.uid() AND s.created_at < usc.min_session_created_at)`.
-   - Returns `TRUE` **only** if the `session_id` still exists in `auth.sessions` **AND** was created at or after `min_session_created_at`.
+   - Checks `private.auth_policy_config` (`max_session_lifetime` and `COALESCE(s.refreshed_at, s.created_at) + inactivity_timeout > pg_catalog.now()` when configured — see `FINAL_V26_SESSION_VALIDITY_CORRECTION.md`).
+   - Returns `TRUE` **only** if all active session, `not_after`, `min_session_created_at`, and mirrored timeout checks pass.
 3. **RLS Integration:**
    - `public.has_completed_password_setup()` calls `public.is_current_session_valid()` **AND** checks `must_change_password = FALSE`.
    - `public.is_property_owner()` and `public.can_access_tenancy()` also require `public.is_current_session_valid()` so **both** Owners and Tenants across all properties get immediate Access JWT invalidation on password change or global suspension without breaking multi-property/multi-role isolation.
