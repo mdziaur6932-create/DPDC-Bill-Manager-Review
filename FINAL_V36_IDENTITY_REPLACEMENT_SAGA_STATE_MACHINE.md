@@ -19,7 +19,8 @@ To make Tenant identity replacement recoverable under every crash, timeout, or p
 - `tenancy_id UUID NOT NULL REFERENCES public.tenancies(id)`
 - `initiated_by UUID NOT NULL REFERENCES public.users(id)`
 - `generation BIGINT NOT NULL`
-- `state TEXT NOT NULL CHECK (state IN ('requested','old_identity_locked','old_email_release_pending','old_email_released','new_identity_creation_pending','new_identity_created','new_email_verification_pending','database_rebind_pending','database_rebind_completed','activation_pending','completed','recovery_required','compensation_required','permanently_failed'))`
+- `state TEXT NOT NULL CHECK (state IN ('requested','old_identity_locked','old_email_release_pending','old_email_released','new_identity_creation_pending','new_identity_created','database_rebind_pending','database_rebind_completed','email_dispatch_pending','new_email_verification_pending','activation_pending','completed','recovery_required','compensation_required','permanently_failed'))`
+- `last_completed_step TEXT NOT NULL` & `resume_state TEXT` *(v3.8 addition: `FINAL_V38_CANONICAL_SAGA_STATE_MACHINE.md`)*
 - `last_error_code TEXT`
 - `created_at TIMESTAMPTZ NOT NULL DEFAULT pg_catalog.now()`
 - `updated_at TIMESTAMPTZ NOT NULL DEFAULT pg_catalog.now()`

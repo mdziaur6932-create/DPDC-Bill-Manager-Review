@@ -12,7 +12,7 @@ If `auth.admin.createUser()` succeeds remotely in GoTrue but the Edge Function t
 ### Deterministic Correlation Design
 - Every `createUser()` call embeds server-only **`app_metadata`**: `{ dpdc_saga_id: sagaId, dpdc_saga_gen: generation }` (never `user_metadata`, which is user-editable).
 - Recovery compares: `saga_id`, `generation`, exact normalized Gmail (`LOWER(BTRIM(email))`), and Auth `id`.
-- **Primary Discovery Mechanism:** A privileged `SECURITY DEFINER` lookup RPC (`private.find_auth_user_by_saga_correlation(p_email, p_saga_id, p_gen)`) querying `auth.users` directly *(Phase B1 live verification gate: confirm `postgres` read access to `auth.users`)*, with full-pagination `auth.admin.listUsers` fallback if needed.
+- **Primary Discovery Mechanism:** A privileged `SECURITY DEFINER` lookup RPC (`private.find_auth_user_by_saga_correlation(p_email, p_saga_id, p_gen)`, `SET search_path = ''`, `GRANT EXECUTE TO service_role` only, returning only `(matched_auth_user_id, match_count)` per `FINAL_V38_AUTH_LOOKUP_RPC_SECURITY_SPEC.md`) querying `auth.users` directly *(Phase B1 live verification gate: confirm `postgres` read access to `auth.users`)*, with full-pagination `auth.admin.listUsers` fallback if needed.
 
 ---
 

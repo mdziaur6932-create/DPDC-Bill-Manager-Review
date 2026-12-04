@@ -32,5 +32,5 @@ v3.6 called `auth.admin.createUser({ email: tenantGmail, password: tempPassword_
 4. **Server-Side Verification & Anti-Replay Enforcement:**
    - Client-provided `email_verified` metadata is **never** trusted.
    - `accept_tenant_invitation()` and `complete-tenant-password-setup` enforce server-side: `auth.users.email_confirmed_at IS NOT NULL`, valid `tenant_invitations` hash/expiry, and atomic single-use consumption of `activation_token_hash` bound to `(new_auth_user_id, saga_id, generation)`.
-5. **Email Delivery Failure & Safe Retry:**
-   - If email dispatch fails after DB rebind, Saga enters `email_dispatch_pending` / `recovery_required`. Retry **only** re-dispatches verification email — it **never** calls `createUser()` again.
+5. **Email Delivery Failure & Safe Retry (`v3.8` Aligned):**
+   - After `database_rebind_completed`, Saga enters canonical state `email_dispatch_pending` (`FINAL_V38_CANONICAL_SAGA_STATE_MACHINE.md`). If dispatch fails, Saga enters `recovery_required` with `resume_state = 'email_dispatch_pending'`. Retry **only** re-dispatches verification email (`FINAL_V38_AUTH_VERIFICATION_PROVIDER_DECISION.md`) and **never** calls `createUser()` again.
