@@ -39,4 +39,4 @@
 | **T127** | PIM Backfill | Pre-existing suspended Owner account | Never backfilled as `'active'`; PIM access remains **DENIED**. |
 | **T128** | PIM Backfill | Migration `006` rerun / idempotency check | Second run creates zero duplicate `owner_memberships` rows and preserves existing statuses. |
 | **T129** | PIM Backfill | Rollback and restore rehearsal (pre-`006` backup -> restore) | Cleanly restores pre-migration `public.users` and Local-Only Owner Dexie PIM data. |
-| **T130** | Auth Governance | Authenticated/non-`service_role` caller invokes `set_auth_policy_max_age` or passes spoofed `p_actor` | Rejected by `REVOKE ALL` + explicit `auth.role() = 'service_role'` guard; audit log records `pg_catalog.current_user` only. |
+| **T130** | Auth Governance | Authenticated/non-`service_role` caller invokes `set_auth_policy_max_age` or passes spoofed `p_actor` | Rejected by `REVOKE ALL` + explicit `auth.role() = 'service_role'` guard; audit log records `SESSION_USER` / `auth.role()` only. |

@@ -8,7 +8,7 @@
 ## 1. Remaining Residual Risks & Phase B1 Verification Gates
 
 1. **External GoTrue API Lacks Conditional Preconditions (Accepted Architectural Constraint):**
-   - `supabase.auth.admin.updateUserById()` does not support `If-Match` or version preconditions. Mitigated by never auto-clearing `rotation_pending` on `auth_result_unknown` and enforcing a `>= 120s` drain window before explicit recovery.
+   - `supabase.auth.admin.updateUserById()` does not support `If-Match`, version preconditions, or remote execution guarantees. Mitigated by never auto-clearing `rotation_pending` on `auth_result_unknown` and following `FINAL_V33_EXTERNAL_AUTH_RECOVERY_SAFETY_CORRECTION.md` (elapsed time is never treated as proof of remote termination).
 2. **Live Supabase Verification Items (Deferred to Approved Phase B1):**
    - Exact `auth.role()` / `session_user` behavior in `SECURITY DEFINER` RPCs under `service_role` vs `postgres` migration runner.
    - Exact `auth.sessions` delete permissions for `postgres`-owned `SECURITY DEFINER` RPCs.

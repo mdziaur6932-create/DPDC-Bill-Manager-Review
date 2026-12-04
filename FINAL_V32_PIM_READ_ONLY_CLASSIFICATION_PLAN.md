@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — v3.2 PIM Backfill Read-Only Classification Plan
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `3.2` (Documentation-Only Plan — `006` NOT Created or Executed)
+**Document Version:** `3.2` *(Expanded with 10-priority deterministic precedence & exception report schema in `FINAL_V33_PIM_CLASSIFICATION_PRECEDENCE_AND_EXCEPTION_RULES.md` — `006` NOT Created or Executed)*
 
 ---
 

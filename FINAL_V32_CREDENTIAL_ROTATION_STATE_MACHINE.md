@@ -13,7 +13,7 @@
 - **`auth_result_unknown`**: Edge Function timed out, disconnected, or caught an ambiguous transport/5xx error from GoTrue.
 - **`db_completion_pending`**: Confirmed Auth update is entering atomic DB completion RPC.
 - **`completed`** *(Terminal)*: Auth + DB + session revocation + invitation rotation all committed; `rotation_pending = FALSE`.
-- **`recovery_required`**: Stale/crashed/unknown-outcome attempt locked for explicit Owner recovery after drain window (`>= 120s`).
+- **`recovery_required`**: Stale/crashed/unknown-outcome attempt locked for explicit Owner recovery (`FINAL_V33_EXTERNAL_AUTH_RECOVERY_SAFETY_CORRECTION.md` — elapsed time never proves remote termination).
 - **`superseded`** *(Terminal)*: Replaced by an authorized recovery attempt after drain window.
 - **`aborted`** *(Terminal)*: Cleanly aborted pre-Auth (e.g., `must_change_password = FALSE` active multi-property user, or pre-Auth validation failure).
 
