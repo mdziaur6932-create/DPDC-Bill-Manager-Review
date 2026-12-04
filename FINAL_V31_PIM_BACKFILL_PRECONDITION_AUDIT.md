@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — v3.1 PIM Backfill Precondition Audit
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `3.1` (Documentation-Only Audit — Phase B1 NOT Approved; `006` NOT Created)
+**Document Version:** `3.1` *(Expanded in `v3.2` by the read-only classification procedure & acceptance criteria in `FINAL_V32_PIM_READ_ONLY_CLASSIFICATION_PLAN.md` — Phase B1 NOT Approved; `006` NOT Created)*
 
 ---
 

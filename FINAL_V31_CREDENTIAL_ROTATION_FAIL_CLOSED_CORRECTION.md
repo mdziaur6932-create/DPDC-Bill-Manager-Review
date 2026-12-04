@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — v3.1 Credential Rotation Fail-Closed Correction
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `3.1` (Documentation-Only Correction — Phase B1 NOT Approved)
+**Document Version:** `3.1` *(Updated in `v3.2` by `FINAL_V32_EXTERNAL_AUTH_LATE_REQUEST_RACE_AUDIT.md` & `FINAL_V32_CREDENTIAL_ROTATION_STATE_MACHINE.md`: no automatic takeover or `rotation_pending` clear while `auth_result_unknown`; `>= 120s` drain window required — Phase B1 NOT Approved)*
 
 ---
 

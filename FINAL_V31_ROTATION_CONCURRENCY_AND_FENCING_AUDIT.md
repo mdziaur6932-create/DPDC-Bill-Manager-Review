@@ -43,6 +43,5 @@ Supabase's `auth.admin.updateUserById(userId, { password })` does **not** accept
 
 ### Safe Handling of Delayed / Out-of-Order Auth Responses
 1. **Fail-Closed Guarantee:** Even if Worker A's delayed `updateUserById()` hits GoTrue *after* Worker B committed `G + 1` and cleared `rotation_pending`, Worker A **cannot** pass RPC #2's `fencing_token` CAS check, so it can never return `newTempPassword_A` to the UI or mismatch `invitation_B`.
-2. **Serialized Workflow Mitigation (Recommended for Implementation):**
-   - Enforce a **longer stale takeover cooldown** (e.g., `60s` > Edge Function HTTP timeout `15s`) so Worker A's Auth HTTP request has already timed out/aborted before Worker B is permitted to take over.
-   - If Worker B supersedes a `>= 60s` attempt whose Auth execution status is unknown, **keep `rotation_pending = TRUE`** until Worker B finishes its own `updateUserById()` + fenced RPC #2; if Worker A's delayed Auth update somehow landed after Worker B's `updateUserById()`, the Tenant's `tempPassword_B` will fail login and the Owner simply triggers one clean serialized retry (`G + 2`) while `must_change_password = TRUE` remains intact.
+2. **Serialized Workflow Mitigation (`v3.2` Superseded Policy):**
+   - **Never** perform automatic stale takeover while an earlier Auth mutation is `auth_result_unknown`! See `FINAL_V32_EXTERNAL_AUTH_LATE_REQUEST_RACE_AUDIT.md` and `FINAL_V32_CREDENTIAL_ROTATION_STATE_MACHINE.md`: enforce a single active attempt partial unique index, transition uncertain/timed-out attempts to `recovery_required` with `rotation_pending = TRUE`, and require explicit Owner recovery after a `>= 120s` drain window.

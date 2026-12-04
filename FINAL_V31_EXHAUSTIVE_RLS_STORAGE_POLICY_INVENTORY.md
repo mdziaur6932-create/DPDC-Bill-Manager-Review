@@ -60,7 +60,7 @@
 
 ---
 
-## 3. Missing / Ambiguous Definitions Identified for Phase B1 Resolution
+## 3. Missing / Ambiguous Definitions Identified for Phase B1 Resolution *(Closed in `FINAL_V32_RLS_STORAGE_POLICY_CLOSURE.md`)*
 
 1. **`public.recharges` Tenant Visibility:** Must be explicitly decided before `007` whether Tenants can `SELECT` main-meter recharges for their property (`billing_cycles`) or whether `recharges` stays Owner/Manager-only.
 2. **`public.sync_metadata` & `public.sync_history` Orphan Guard:** In `006`, add membership check (`is_active_owner() OR EXISTS (SELECT 1 FROM public.property_memberships ...)`) so an orphaned Auth user cannot write sync metadata rows.
