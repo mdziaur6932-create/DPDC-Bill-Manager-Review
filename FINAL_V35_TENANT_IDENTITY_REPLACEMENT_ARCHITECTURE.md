@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — v3.5 Credential Isolation & Tenant Identity Replacement Architecture
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `3.5` (Documentation-Only Architecture — Phase B1 NOT Approved)
+**Document Version:** `3.5` *(Extended in `v3.6` by the persistent distributed Saga & recovery specifications in `FINAL_V36_IDENTITY_REPLACEMENT_SAGA_STATE_MACHINE.md`, `FINAL_V36_PARTIAL_FAILURE_AND_RECOVERY_MATRIX.md`, `FINAL_V36_IDENTITY_REFERENCE_AND_REBIND_INVENTORY.md`, `FINAL_V36_OLD_IDENTITY_PERMANENT_ISOLATION_AUDIT.md`, and `FINAL_V36_GMAIL_RELEASE_AND_AUTH_CREATION_AUDIT.md` — Phase B1 NOT Approved)*
 
 ---
 
