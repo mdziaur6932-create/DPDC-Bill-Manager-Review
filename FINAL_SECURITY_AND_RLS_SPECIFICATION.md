@@ -43,7 +43,7 @@ All helper functions follow this mandatory template:
 ## 3. Private Storage & Signed URL Security (`dpdc-attachments`, `dpdc-backups`, `dpdc-bill-pdfs`)
 
 - All 3 buckets have `public = FALSE`.
-- **`dpdc-attachments` & `dpdc-backups` (`v2.9` Hardened):** Owner-only (`auth.uid()::text = (storage.foldername(name))[1]` AND `public.is_current_session_valid()` AND active `public.owner_memberships` row AND `is_property_owner` where property-scoped). Orphaned Auth users and Tenants have **zero** access (including `INSERT`).
+- **`dpdc-attachments` & `dpdc-backups` (`v2.9`/`v3.0` Hardened):** Owner-only (`auth.uid()::text = (storage.foldername(name))[1]` AND `public.is_current_session_valid()` AND active `public.owner_memberships` row AND `is_property_owner` where property-scoped). Existing 1.0 Owners are backfilled into `owner_memberships` in `006` for zero regression; Orphaned Auth users, Managers, and Tenants have **zero** access (including `INSERT`). See `FINAL_V30_PIM_AUTHORIZATION_SCOPE_AUDIT.md` and `FINAL_V30_POLICY_BY_POLICY_RLS_STORAGE_MATRIX.md`.
 - **`dpdc-bill-pdfs`:** Canonical object path: `property/{property_id}/tenancy/{tenancy_id}/bill/{bill_result_id}.pdf`.
   - **Owner:** `SELECT/INSERT` on `is_property_owner(folder[2]::uuid)`; **no arbitrary UPDATE/DELETE** of published bill PDFs (new revisions write a versioned filename `bill/{bill_result_id}_v{rev}.pdf`).
   - **Tenant:** `SELECT` only when `can_access_tenancy(folder[4]::uuid)` AND the corresponding `public.bill_results` row is `bill_status IN ('published', 'partially_paid', 'paid')`.

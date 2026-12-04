@@ -20,11 +20,11 @@ IF NOT FOUND
    OR v_cfg.is_verified IS NOT TRUE
    OR v_cfg.last_verified_at IS NULL
    OR v_cfg.max_verification_age IS NULL
-   OR (v_cfg.last_verified_at + v_cfg.max_verification_age) < pg_catalog.now()
+   OR (v_cfg.last_verified_at + v_cfg.max_verification_age) <= pg_catalog.now()
 THEN
   RETURN FALSE;
 END IF;
 ```
-- **Automatic Stale Denial:** Even if `is_verified` is still `TRUE`, any Management API outage, invalid token, checksum mismatch, or missed reconciliation exceeding `max_verification_age` **automatically causes `is_current_session_valid()` to fail CLOSED (`FALSE`)**.
+- **Automatic Stale Denial (`<=` Boundary Fail-Closed — v3.0):** Even if `is_verified` is still `TRUE`, any Management API outage, invalid token, checksum mismatch, or missed reconciliation reaching or exceeding `max_verification_age` (`<= pg_catalog.now()`) **automatically causes `is_current_session_valid()` to fail CLOSED (`FALSE`)**. See `FINAL_V30_AUTH_CONFIG_FRESHNESS_GOVERNANCE.md` for `CHECK` bounds (`5 minutes` to `24 hours`), governance authority, and restoration steps.
 - **Honest Manual Drift Window:** Instantaneous detection of manual Dashboard changes outside the 7-step procedure is not natively guaranteed by Supabase GoTrue without webhooks; `max_verification_age` strictly bounds the maximum unverified drift window.
 - **Renewal & Audit:** Each successful `GET /v1/projects/{ref}/config/auth` parity check updates `last_verified_at = pg_catalog.now()`, `is_verified = TRUE`, and logs `security.auth_config_verified` in `public.audit_logs`.
