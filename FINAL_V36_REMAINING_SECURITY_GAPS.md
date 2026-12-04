@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — v3.6 Remaining Security Gaps & Phase B1 Verification Gates
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `3.6` (Documentation-Only Audit — Phase B1 NOT Approved)
+**Document Version:** `3.6` *(Updated in `v3.7` by `FINAL_V37_REMAINING_SECURITY_GAPS.md` — Phase B1 NOT Approved)*
 
 ---
 

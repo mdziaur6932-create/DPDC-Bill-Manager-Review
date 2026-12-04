@@ -1,0 +1,21 @@
+# DPDC Bill Manager 2.0 — v3.7 Extended Saga Failure & Recovery Matrix
+
+**Project Root:** `D:\All APK\DPDC`  
+**Document Version:** `3.7` (Documentation-Only Specification — Phase B1 NOT Approved)
+
+---
+
+## Extended Saga Partial-Failure Scenarios (1–10)
+
+| Scenario | Persistent Saga State | Actual Auth Provider State | Either Identity Auth? | Either Access Tenant Data? | Retry Eligible? | Compensation Behavior | Owner Action | Audit Event |
+| :--- | :--- | :--- | :---: | :---: | :---: | :--- | :--- | :--- |
+| **1. `createUser` succeeds, DB persistence fails** | `new_identity_creation_pending` -> `recovery_required` (`new_auth_user_id` unsaved) | `new` exists in `auth.users` with `dpdc_saga_id`; `old` banned | `new` only at Auth (zero DB rows) | **Neither** | **Yes** | Correlation lookup (`FINAL_V37_AUTH_USER_DISCOVERY_AND_IDEMPOTENCY.md`) binds `new_auth_user_id` without duplicate create. | Retry recovery | `provisioning.saga_recovery_correlated` |
+| **2. `createUser` succeeds, correlation lookup fails** | `recovery_required` | `new` exists in `auth.users` | `new` at Auth only | **Neither** | **Yes** | **No** duplicate `createUser`; retry lookup until resolved or manual DBA check. | Retry recovery | `provisioning.saga_lookup_failed` |
+| **3. Email dispatch fails after DB rebind** | `database_rebind_completed` -> `new_email_verification_pending` (`recovery_required`) | `new` unconfirmed (`email_confirmed_at IS NULL`) | Blocked at onboarding | **Neither** | **Yes** | **No** new `createUser`; retry **only** re-dispatches verification email (`resend` / `generateLink` + mailer). | Click Resend Verification | `provisioning.verification_email_failed` |
+| **4. Email delivered, token expired** | `activation_pending` / `new_email_verification_pending` | `new` unconfirmed or confirmed | Blocked at setup/invite | **Neither** | **Yes** | Issue fresh verification / invitation + activation token bound to new generation. | Re-issue invite/token | `provisioning.activation_token_expired` |
+| **5. Token replay or cross-identity use** | Unchanged (`activation_pending` / `completed`) | Unchanged | Attacker denied | **Denied** | No | Atomic CAS (`activation_token_used_at IS NULL` + `auth_user_id` + `generation` match) rejects replay. | None | `security.token_replay_blocked` |
+| **6. Tenant verifies Gmail, invitation acceptance fails** | `activation_pending` | `new` has `email_confirmed_at IS NOT NULL` | Auth yes, onboarding blocked | **Denied** (`must_change_password = TRUE`) | **Yes** | Tenant retries `accept_tenant_invitation()` (or Owner reissues invitation if expired). | Retry accept / reissue | `provisioning.invitation_accept_failed` |
+| **7. Invitation succeeds, password setup fails** | `activation_pending` (`must_change_password = TRUE`) | `new` confirmed, temp password still active | Auth yes, business data blocked | **Denied** (`must_change_password = TRUE`) | **Yes** | Tenant retries `complete-tenant-password-setup` with valid `activation_token`; if Auth `updateUserById` uncertain -> new saga. | Retry setup / recover | `provisioning.password_setup_failed` |
+| **8. Owner retries while email delivery is pending** | `new_email_verification_pending` (`uniq_active_identity_replacement` active) | `new` already created | Blocked | **Denied** | Rate-limited resend | **Never** creates a second `auth.users` row; returns current state or resends email only. | Wait / Resend | `provisioning.saga_retry_deduped` |
+| **9. New Auth user created, compensation `deleteUser` fails** | `compensation_required` -> `permanently_failed` | `new` orphaned in `auth.users` (zero DB memberships); `old` banned | `new` has zero DB rows | **Neither** | Manual cleanup | `new` has zero `property_memberships`/`tenancies`; flagged for scheduled orphan cleanup. | Manual/cron cleanup | `provisioning.compensation_delete_failed` |
+| **10. DB rebind succeeds, Edge Function response lost** | `database_rebind_completed` / `activation_pending` | `new` exists; `old` banned | `new` blocked until activation | **Neither** | **Yes** (rotate/reissue) | Plaintext `tempPassword_New` never stored; Owner triggers safe credential rotation/reissue on `new_auth_user_id` (no second identity). | Reissue temp credential | `provisioning.response_lost_reissue` |

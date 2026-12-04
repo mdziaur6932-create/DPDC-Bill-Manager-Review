@@ -13,10 +13,10 @@
    - **Failure / Timeout:** Saga enters `recovery_required`; `old` remains permanently revoked in DB; retry inspects `getUserById(old_auth_user_id)` before proceeding.
    - **Verification Gate:** Must be verified in approved Phase B1 on the target Supabase project that renaming `old_auth_user_id`'s email frees `tenantGmail` immediately for `createUser()` without unique-email collision.
 3. **Step 3 — New Auth Identity Creation (`email_confirm: false`):**
-   - Call `auth.admin.createUser({ email: tenantGmail, password: tempPassword_New, email_confirm: false })` -> creates `new_auth_user_id`.
-   - **Critical Rule:** `email_confirm: false` explicitly means **Gmail is NOT yet verified** (`auth.users.email_confirmed_at IS NULL`). It does **not** grant verified Gmail status.
-   - **Timeout / Uncertain Outcome:** Saga enters `recovery_required` and never calls `createUser()` a second time without first checking whether `tenantGmail` already exists in `auth.users` (`listUsers` / `getUserById`).
+   - Call `auth.admin.createUser({ email: tenantGmail, password: tempPassword_New, email_confirm: false, app_metadata: { dpdc_saga_id: sagaId, dpdc_saga_gen: generation } })` -> creates `new_auth_user_id`.
+   - **Critical Rule (`v3.7` Hardened):** `createUser()` does **not** send any confirmation email (`FINAL_V37_AUTH_EMAIL_VERIFICATION_DELIVERY_ARCHITECTURE.md`), and `email_confirm: false` means **Gmail is NOT yet verified** (`email_confirmed_at IS NULL`).
+   - **Timeout / Uncertain Outcome:** Saga enters `recovery_required` and uses deterministic correlation lookup (`FINAL_V37_AUTH_USER_DISCOVERY_AND_IDEMPOTENCY.md`) before ever retrying `createUser()`.
 4. **Step 4 — Atomic DB Rebind + Invitation + Activation Token:**
-   - Single PostgreSQL TX rebinds `property_memberships`, `tenancies`, `tenant_login_aliases` (`must_change_password = TRUE`, `activation_token_hash = SHA-256(token)` bound to generation), cancels prior pending `tenant_invitations`, and inserts the new `tenant_invitations` row (`SHA-256(inviteToken)`).
-5. **Step 5 — Gmail Verification & Activation:**
-   - Verification email is sent to `tenantGmail`. `accept_tenant_invitation()` and `complete-tenant-password-setup` both verify `auth.users.email_confirmed_at IS NOT NULL` server-side before allowing activation.
+   - Single PostgreSQL TX rebinds `property_memberships`, `tenancies`, `tenant_login_aliases` (`must_change_password = TRUE`, `activation_token_hash = SHA-256(token)` bound to `(new_auth_user_id, saga_id, generation)`), cancels prior pending `tenant_invitations`, and inserts the new `tenant_invitations` row (`SHA-256(inviteToken)`).
+5. **Step 5 — Genuine Verification Email Dispatch & Activation:**
+   - Verification email is dispatched explicitly via `supabase.auth.resend({ type: 'signup', email: tenantGmail })` (Custom SMTP) or `auth.admin.generateLink({ type: 'signup', ... })` + custom mailer (`inviteUserByEmail()` is **not** used). `accept_tenant_invitation()` and `complete-tenant-password-setup` verify `auth.users.email_confirmed_at IS NOT NULL` server-side.

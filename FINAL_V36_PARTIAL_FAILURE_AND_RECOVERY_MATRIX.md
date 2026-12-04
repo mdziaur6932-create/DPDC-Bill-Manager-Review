@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — v3.6 Partial Failure & Recovery Matrix
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `3.6` (Documentation-Only Specification — Phase B1 NOT Approved)
+**Document Version:** `3.6` *(Extended with 10 additional Saga failure/email/token scenarios in `FINAL_V37_EXTENDED_SAGA_FAILURE_AND_RECOVERY_MATRIX.md` & `FINAL_V37_AUTH_USER_DISCOVERY_AND_IDEMPOTENCY.md` — Phase B1 NOT Approved)*
 
 ---
 
