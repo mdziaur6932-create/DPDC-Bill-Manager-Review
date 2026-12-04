@@ -11,10 +11,10 @@ Client-side React routing (`ForcePasswordChangeScreen`) is **UI convenience only
 
 1. **Helper Function `public.has_completed_password_setup() RETURNS BOOLEAN`** (`SECURITY DEFINER`, `SET search_path = ''`, `REVOKE ALL FROM PUBLIC`, `GRANT EXECUTE TO authenticated`):
    - Queries `private.tenant_login_aliases` for `auth_user_id = auth.uid()`.
-   - If a row exists and `must_change_password = TRUE`, returns **`FALSE`** (blocks all Tenant data queries & `accept_tenant_invitation`).
+   - If a row exists and `must_change_password = TRUE`, returns **`FALSE`** (blocks all Tenant RLS data queries and Storage bill PDF access; `accept_tenant_invitation` remains narrowly scoped for onboarding per `v2.3`).
    - If no alias row exists (e.g., Owner) or `must_change_password = FALSE`, returns **`TRUE`**.
 2. **RLS Enforcement:** All Tenant `SELECT` policies (on `tenancies`, `units`, `floors`, `properties`, `meters`, `meter_readings`, `bill_results`, `bill_line_items`, `bill_revisions`, `payments`, `announcements`, `storage.objects`) include `AND public.has_completed_password_setup()`. Direct `curl` / REST calls with a valid JWT before password change receive **0 rows / permission denied**.
-3. **Verified Completion:** Client submits new password via authenticated Edge Function `complete-first-login-password-change` (or verified password update flow) which updates `auth.users` password, sets `must_change_password = FALSE`, revokes prior sessions (`scope: 'others'`), and triggers a fresh session before clearing local state.
+3. **Verified Completion:** Client submits `{ current_temporary_password, new_password }` to `complete-first-login-password-change` Edge Function, which **re-verifies `current_temporary_password` server-side via `signInWithPassword`**, updates `auth.users` password via `updateUserById`, sets `must_change_password = FALSE` only after Auth success, revokes other sessions (`scope: 'others'`), and purges pre-change local Dexie state.
 
 ---
 

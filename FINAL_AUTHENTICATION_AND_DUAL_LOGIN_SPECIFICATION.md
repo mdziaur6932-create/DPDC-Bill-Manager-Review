@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — Final Authentication & Dual Login Specification
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `2.1` (Dual Auth & Security Hardening — Read-Only Architecture)
+**Document Version:** `2.3` (Dual Auth & Deadlock-Free Security Hardening — Read-Only Architecture)
 
 ---
 
@@ -27,7 +27,7 @@ Because Supabase Auth `signInWithPassword` requires an email or phone (not an ar
 4. **Private Alias Resolution (`private.tenant_login_aliases`):**
    - Edge Function (the **only** server-side component holding `SUPABASE_SERVICE_ROLE_KEY`, never bundled into React, Vite, APK, AAB, or Tauri EXE) queries `private.tenant_login_aliases` joined with `auth.users`.
 5. **Pre-Auth Checks (Generic Error on Any Failure):**
-   - Alias exists, `status = 'active'`, `locked_until IS NULL OR locked_until < NOW()`.
+   - Alias exists, `status IN ('pending_activation', 'active')` (allows first-login onboarding; strictly rejects `'suspended'` and `'archived'`), `locked_until IS NULL OR locked_until < NOW()`, and if `must_change_password = TRUE`, `temp_password_expires_at > NOW()`.
    - Canonical `auth.users.email_confirmed_at IS NOT NULL` (Gmail verified).
    - If any check fails, return HTTP `401` with generic `"Invalid login credentials"` (zero user/alias enumeration).
 6. **Canonical Auth Verification:**

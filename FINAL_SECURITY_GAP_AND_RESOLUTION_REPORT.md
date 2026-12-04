@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — Final Security Gap & Resolution Report + Test Specification
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `2.1` (Read-Only Architecture & Test Specification)
+**Document Version:** `2.3` (Read-Only Architecture & Test Specification)
 
 ---
 

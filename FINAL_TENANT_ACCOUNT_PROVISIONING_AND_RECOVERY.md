@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — Final Tenant Account Provisioning & Password Lifecycle
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `2.1` (Read-Only Architecture Specification)
+**Document Version:** `2.3` (Deadlock-Free Read-Only Architecture Specification)
 
 ---
 
@@ -16,12 +16,13 @@
    - Inserts `tenancies` (`status = 'pending'`) and `tenant_invitations` (`SHA-256(raw_token)`, `status = 'pending'`, 7-day expiry).
    - **Important:** Tenant membership is **NOT** activated on creation; it remains `'pending'` until Gmail verification + invitation acceptance complete.
 4. **One-Time Credential Delivery:** The temporary password is displayed **once** to the Owner (with a copy button, never stored in DB or `audit_logs`) to share securely with the Tenant alongside the verification/invitation link.
-5. **Gmail Verification & Invitation Acceptance:**
-   - Tenant clicks the Gmail verification link (confirming `auth.users.email_confirmed_at IS NOT NULL`) and accepts the invitation via `public.accept_tenant_invitation(p_raw_token)`.
-   - The atomic RPC verifies `email_confirmed_at IS NOT NULL` + email match in `auth.users`, activates `tenancies` (`status = 'active'`), `property_memberships` (`role = 'tenant'`, `status = 'active'`), and `private.tenant_login_aliases` (`status = 'active'`).
+5. **Gmail Verification, Login & Scoped Invitation Acceptance (`v2.3` Deadlock-Free):**
+   - Tenant clicks the Gmail verification link (confirming `auth.users.email_confirmed_at IS NOT NULL`).
+   - Tenant logs in via **Method A** (`User ID + Temporary Password` — `tenant-username-login` permits `pending_activation`) or **Method B** (`Verified Gmail + Temporary Password`), then accepts the invitation via `public.accept_tenant_invitation(p_raw_token)`.
+   - The atomic RPC verifies `email_confirmed_at IS NOT NULL` + email match in `auth.users`, activates `tenancies` (`status = 'active'`), `property_memberships` (`role = 'tenant'`, `status = 'active'`), and `private.tenant_login_aliases` (`status = 'active'`), while keeping `must_change_password = TRUE` so all Tenant data remains RLS-blocked.
 6. **Mandatory First-Login Password Change:**
-   - Tenant logs in with `User ID + Temporary Password` (or verified Gmail + Temporary Password).
-   - `must_change_password = TRUE` forces immediate password update (`supabase.auth.updateUser({ password })`), which clears `must_change_password = FALSE` and revokes prior sessions (`auth.signOut({ scope: 'others' })`).
+   - Because `must_change_password = TRUE`, `public.has_completed_password_setup()` still blocks all Tenant data until the Tenant submits `{ current_temporary_password, new_password }` to `complete-first-login-password-change` Edge Function.
+   - The Edge Function server-verifies `current_temporary_password` via `signInWithPassword`, updates `auth.users` via `updateUserById`, clears `must_change_password = FALSE` only after Auth success, and revokes prior sessions (`scope: 'others'`).
    - **Owner Blindness:** Once changed, the Owner can **never** read, retrieve, or view the Tenant's permanent password.
 
 ---
