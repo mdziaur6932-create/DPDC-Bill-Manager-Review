@@ -23,7 +23,9 @@ An independent audit comparing `FINAL_V23_AUTHENTICATION_WORKFLOW_CORRECTION.md`
 
 ---
 
-## 3. Sequence Verification (Dexie Purge → Auth → RLS Unlock)
+## 3. Sequence Verification (Dexie Purge → Auth → RLS Unlock) *(Updated in v2.5)*
+
+> **v2.5 Update:** The password-change sequence below is superseded by [FINAL_V25_PASSWORD_CHANGE_WORKFLOW_CORRECTION.md](FINAL_V25_PASSWORD_CHANGE_WORKFLOW_CORRECTION.md), which issues `new_session` first and commits `min_session_created_at = new_session.created_at` atomically with `must_change_password = FALSE` so pre-change JWTs are immediately blocked by `is_current_session_valid()`.
 
 Confirmed consistent across `FINAL_V24_AUTHENTICATION_AND_SESSION_CORRECTION.md` and `FINAL_V22_TENANT_ACCESS_AND_SESSION_ENFORCEMENT.md`:
 1. Edge Function updates password via `updateUserById`, clears `must_change_password = FALSE`, and issues fresh session (`signInWithPassword` + `signOut({ scope: 'others' })`).

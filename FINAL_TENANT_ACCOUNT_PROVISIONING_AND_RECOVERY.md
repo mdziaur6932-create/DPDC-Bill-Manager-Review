@@ -20,9 +20,9 @@
    - Tenant clicks the Gmail verification link (confirming `auth.users.email_confirmed_at IS NOT NULL`).
    - Tenant logs in via **Method A** (`User ID + Temporary Password` — `tenant-username-login` permits `pending_activation`) or **Method B** (`Verified Gmail + Temporary Password`), then accepts the invitation via `public.accept_tenant_invitation(p_raw_token)`.
    - The atomic RPC verifies `email_confirmed_at IS NOT NULL` + email match in `auth.users`, activates `tenancies` (`status = 'active'`), `property_memberships` (`role = 'tenant'`, `status = 'active'`), and `private.tenant_login_aliases` (`status = 'active'`), while keeping `must_change_password = TRUE` so all Tenant data remains RLS-blocked.
-6. **Mandatory First-Login Password Change:**
+6. **Mandatory First-Login Password Change *(v2.5 Atomic Session Cutoff)*:**
    - Because `must_change_password = TRUE`, `public.has_completed_password_setup()` still blocks all Tenant data until the Tenant submits `{ current_temporary_password, new_password }` to `complete-first-login-password-change` Edge Function.
-   - The Edge Function server-verifies `current_temporary_password` via `signInWithPassword`, updates `auth.users` via `updateUserById`, clears `must_change_password = FALSE` only after Auth success, and revokes prior sessions (`scope: 'others'`).
+   - Per `FINAL_V25_PASSWORD_CHANGE_WORKFLOW_CORRECTION.md`, the Edge Function server-verifies `current_temporary_password` via `signInWithPassword`, updates `auth.users` via `updateUserById`, issues `new_session`, atomically sets `private.user_session_controls.min_session_created_at = new_session.created_at` + `must_change_password = FALSE`, and revokes prior sessions (`scope: 'others'`). Pre-change Access JWTs are immediately blocked by `public.is_current_session_valid()`.
    - **Owner Blindness:** Once changed, the Owner can **never** read, retrieve, or view the Tenant's permanent password.
 
 ---

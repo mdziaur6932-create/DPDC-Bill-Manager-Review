@@ -16,7 +16,9 @@ Authentication (proving identity) is strictly separated from Authorization (acce
 
 ---
 
-## 2. First-Login Password Change & Session Lifecycle (Supabase Official Docs Verified)
+## 2. First-Login Password Change & Session Lifecycle *(Superseded by v2.5)*
+
+> **v2.5 Supersession Notice:** Steps 5–7 below from v2.4 are **superseded** by [FINAL_V25_PASSWORD_CHANGE_WORKFLOW_CORRECTION.md](FINAL_V25_PASSWORD_CHANGE_WORKFLOW_CORRECTION.md) and [FINAL_V25_SESSION_INVALIDATION_AND_RLS_SECURITY_DESIGN.md](FINAL_V25_SESSION_INVALIDATION_AND_RLS_SECURITY_DESIGN.md). In v2.5, `new_session` is issued *before* atomically setting `private.user_session_controls.min_session_created_at = new_session.created_at` and `must_change_password = FALSE`, and RLS enforces `public.is_current_session_valid()` so pre-change Access JWTs cannot pass RLS even before `exp`.
 
 Per Supabase Auth documentation (`auth.admin.updateUserById` and `auth.signOut` scopes):
 - **`auth.admin.updateUserById(uid, { password })` returns `{ data: { user }, error }` — it does NOT return a new Auth session.**

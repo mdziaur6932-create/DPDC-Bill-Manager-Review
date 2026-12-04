@@ -15,14 +15,14 @@ All helper functions follow this mandatory template:
 - Strict `NULL` input checks returning `FALSE` safely (never throwing raw internal errors to callers).
 
 ### 1.1 `public.is_property_owner(p_property_id UUID) RETURNS BOOLEAN`
-- Returns `FALSE` if `auth.uid() IS NULL OR p_property_id IS NULL`.
+- Returns `FALSE` if `auth.uid() IS NULL OR p_property_id IS NULL` OR `NOT public.is_current_session_valid()` (`v2.5` `auth.sessions` + `min_session_created_at` check).
 - Checks **both** `public.property_memberships` (`property_id = p_property_id AND user_id = auth.uid() AND role = 'owner' AND status = 'active'`) **and** `public.properties` (`id = p_property_id AND deleted_at IS NULL`).
 - **Conflict Rule:** If `p.owner_id IS NOT NULL AND p.owner_id <> auth.uid()`, returns **`FALSE` (DENY)** even if a stale membership row exists — conflicting ownership never grants access.
 
 ### 1.2 `public.can_access_tenancy(p_tenancy_id UUID) RETURNS BOOLEAN`
 - Replaces `is_active_tenant_of_tenancy()` to match exact semantics.
 - Returns `FALSE` if `auth.uid() IS NULL OR p_tenancy_id IS NULL`.
-- **Mandatory Password Setup Gate (`v2.2`):** Also requires `public.has_completed_password_setup()` (`must_change_password = FALSE`) so direct API calls before first-login password change are denied.
+- **Mandatory Password Setup & Session Gate (`v2.2` / `v2.5`):** Requires `public.has_completed_password_setup()` (`must_change_password = FALSE` AND `public.is_current_session_valid()`) so pre-change Access JWTs and direct API calls before first-login password change are denied immediately.
 - Returns `TRUE` iff `EXISTS (SELECT 1 FROM public.tenancies t JOIN public.property_memberships pm ON pm.property_id = t.property_id AND pm.user_id = auth.uid() WHERE t.id = p_tenancy_id AND t.tenant_user_id = auth.uid() AND t.deleted_at IS NULL AND pm.role = 'tenant' AND pm.status IN ('active', 'historical'))`.
 - Allows a tenant to read their own **active or historical ended** tenancy records (`status = 'historical'` after move-out), while `pm.status = 'suspended'` immediately denies that property without affecting other properties.
 
