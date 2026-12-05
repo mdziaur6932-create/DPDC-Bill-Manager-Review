@@ -1,6 +1,6 @@
 # DPDC Bill Manager 2.0 — v4.1 Email Dispatch Evidence Specification
 
-**Document Version:** `4.1` (**SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)
+**Document Version:** `4.1` *(Extended by authoritative `v4.2/FINAL_V42_EMAIL_DELIVERY_SEMANTICS.md` and `v4.2/FINAL_V42_EMAIL_DISPATCH_GENERATION_BINDING.md` — **SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)*
 
 ---
 

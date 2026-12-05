@@ -1,6 +1,6 @@
 # DPDC Bill Manager 2.0 — v4.1 Structural PostgreSQL Index Validation Spec
 
-**Document Version:** `4.1` (**SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)
+**Document Version:** `4.1` *(Extended with 8-step `ACCESS EXCLUSIVE` lock & post-create catalog verification order in authoritative `v4.2/FINAL_V42_INDEX_MIGRATION_CONCURRENCY_SPEC.md` — **SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)*
 
 ---
 

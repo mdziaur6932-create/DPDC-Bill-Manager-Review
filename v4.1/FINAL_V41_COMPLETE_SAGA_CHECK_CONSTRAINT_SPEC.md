@@ -1,6 +1,6 @@
 # DPDC Bill Manager 2.0 — v4.1 Complete 15-State Saga CHECK Constraint Spec
 
-**Document Version:** `4.1` (**SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)
+**Document Version:** `4.1` *(Superseded on `NULL` three-valued logic & zero-gap `NOT VALID`/`VALIDATE` swap by authoritative `v4.2/FINAL_V42_CHECK_CONSTRAINT_NULL_SEMANTICS.md` — **SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)*
 
 ---
 

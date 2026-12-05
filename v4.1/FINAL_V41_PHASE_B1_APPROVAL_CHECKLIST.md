@@ -16,4 +16,4 @@ Every item below must be verified **before** beginning Phase B1 implementation:
 - [ ] **Clean DB Restore Rehearsal & PIM Passphrase Check.**
 - [ ] **Pre-`006` Read-Only PIM Classification Report (`DUPLICATE_OR_CONFLICT == 0`, `AMBIGUOUS_LEGACY == 0`).**
 - [ ] **Baseline Test Suite:** `npm run typecheck`, `npm run test`, `npm run build`, `npm run test:e2e`.
-- [ ] **Explicit Owner Approval:** Owner signs off on the `v4.1` final documentation package (`v4.1/FINAL_V41_*.md`, covering specification-only tests `T01`–`T292`, **0 executed**) and explicitly authorizes **Phase B1**.
+- [ ] **Explicit Owner Approval:** Owner signs off on the `v4.2` final documentation package (`v4.2/FINAL_V42_*.md`, covering specification-only tests `T01`–`T312`, **0 executed**) and explicitly authorizes **Phase B1**. *(Canonical checklist: `v4.2/FINAL_V42_PHASE_B1_APPROVAL_CHECKLIST.md`.)*

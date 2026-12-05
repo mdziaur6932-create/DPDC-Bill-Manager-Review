@@ -1,6 +1,6 @@
 # DPDC Bill Manager 2.0 — v4.1 Private Schema Permission & RLS Dependency Audit
 
-**Document Version:** `4.1` (**SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)
+**Document Version:** `4.1` *(Extended with full object/owner/grant/`search_path` inventory in authoritative `v4.2/FINAL_V42_PRIVATE_SCHEMA_DEPENDENCY_INVENTORY.md` — **SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)*
 
 ---
 
