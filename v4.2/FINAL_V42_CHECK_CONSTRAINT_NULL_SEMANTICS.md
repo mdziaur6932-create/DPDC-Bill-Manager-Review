@@ -1,6 +1,6 @@
 # DPDC Bill Manager 2.0 — v4.2 PostgreSQL CHECK Constraint NULL Semantics
 
-**Document Version:** `4.2` (**SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)
+**Document Version:** `4.2` *(Extended with read-only `NULL`/invalid-combo/duplicate preflight & rollback recovery in `v4.3/FINAL_V43_CHECK_CONSTRAINT_PREFLIGHT_AND_RECOVERY.md` — **SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)*
 
 ---
 

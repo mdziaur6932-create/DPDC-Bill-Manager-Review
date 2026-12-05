@@ -25,7 +25,7 @@
 
 | Event / Edge Case | Mandatory Handling |
 | :--- | :--- |
-| **Webhook Authenticity & Replay** | Verify provider HMAC signature + timestamp window (`<= 300s`) + webhook event-ID deduplication before processing any webhook. |
+| **Webhook Authenticity & Replay** | Verify provider HMAC signature against raw request body + timestamp window (`<= 300s`) + persistent deduplication in `private.identity_replacement_email_webhook_events` (`UNIQUE (provider_name, provider_event_id)` per `v4.3/FINAL_V43_WEBHOOK_EVENT_SCHEMA_AND_PROCESSING.md`). |
 | **Duplicate Webhook** | If `provider_message_id` is already `'provider_delivered'`, return 200 idempotent no-op. |
 | **Out-of-Order Webhook** | If `provider_delivered` arrives while row is `'request_created'`, verify `saga_id` + `generation` + `normalized_recipient_email` match and set `accepted_at = COALESCE(accepted_at, delivered_at)`. |
 | **Stale-Generation Rejection** | Lock `saga` (`FOR UPDATE`); if `dispatch.generation <> saga.generation`, mark `'superseded'` and **never advance the current generation**. |

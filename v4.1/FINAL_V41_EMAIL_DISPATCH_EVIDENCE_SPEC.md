@@ -16,7 +16,7 @@ v4.0 (`FINAL_V40_SAGA_MIGRATION_EVIDENCE_SPEC.md` & `T257`) treated `database_re
 | :--- | :--- | :--- | :---: |
 | **1. `request_created`** | Edge Function persisted intent before calling SMTP/mailer API. | Row in `private.identity_replacement_email_dispatches` (`status = 'request_created'`). | **No** |
 | **2. `provider_accepted`** | Mailer/SMTP API returned synchronous 2xx + non-null `provider_message_id`. | `status = 'provider_accepted'`, `provider_message_id IS NOT NULL`, `accepted_at IS NOT NULL`. | **No** *(API acceptance != inbox delivery)* |
-| **3. `provider_delivered`** | Optional provider webhook confirmed SMTP delivery. | `status = 'provider_delivered'`, `delivered_at IS NOT NULL`. | **Yes** *(if webhook enabled)* |
+| **3. `provider_delivered`** | Optional provider webhook confirmed SMTP handoff to recipient mail server. | `status = 'provider_delivered'`, `delivered_at IS NOT NULL`. | **No** *(SMTP handoff only — does NOT prove Inbox placement, absence of spam filtering, or read; superseded by `v4.3/FINAL_V43_EMAIL_TERMINOLOGY_CONSISTENCY.md`)* |
 | **4. `user_email_verified`** | Tenant clicked verification link / completed OTP. | `auth.users.email_confirmed_at IS NOT NULL`. | **Yes (Authoritative)** |
 
 ---

@@ -1,6 +1,6 @@
 # DPDC Bill Manager 2.0 — v4.2 Private Schema & RLS Evidence Inventory
 
-**Document Version:** `4.2` (**SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)
+**Document Version:** `4.2` *(Superseded by exhaustive object-by-object inventory in `v4.3/FINAL_V43_PRIVATE_SCHEMA_EVIDENCE_INVENTORY.md` — **SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)*
 
 ---
 
