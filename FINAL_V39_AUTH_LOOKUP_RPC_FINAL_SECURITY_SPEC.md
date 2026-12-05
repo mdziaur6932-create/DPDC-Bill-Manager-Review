@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — v3.9 Auth Lookup RPC Final Security Specification
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `3.9` (Documentation-Only Specification — **SQL NOT EXECUTED**; Phase B1 NOT Approved)
+**Document Version:** `3.9` *(Extended by authoritative `v4.0/FINAL_V40_AUTH_LOOKUP_PRIVILEGE_AUDIT.md` adding `ALTER DEFAULT PRIVILEGES`, Supavisor pooling notes & scoped privilege plan — **SQL NOT EXECUTED**; Phase B1 NOT Approved)*
 
 ---
 

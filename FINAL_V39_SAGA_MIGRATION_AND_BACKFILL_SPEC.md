@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — v3.9 Saga Migration & Backfill Specification
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `3.9` (Documentation-Only Migration Spec — **NOT EXECUTED**; Phase B1 NOT Approved)
+**Document Version:** `3.9` *(Superseded by authoritative `v4.0/FINAL_V40_SAGA_MIGRATION_EVIDENCE_SPEC.md` and `v4.0/FINAL_V40_SAGA_STATE_AND_BACKFILL_SPEC.md` requiring verifiable DB/Auth evidence rather than state-only inference — **NOT EXECUTED**; Phase B1 NOT Approved)*
 
 ---
 

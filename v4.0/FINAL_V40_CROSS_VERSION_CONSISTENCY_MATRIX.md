@@ -1,0 +1,17 @@
+# DPDC Bill Manager 2.0 — v4.0 Cross-Version Consistency Matrix (`v2.2`–`v4.0`)
+
+**Document Version:** `4.0` (Documentation-Only Audit — Phase B1 NOT Approved)
+
+---
+
+| Area | Previous Decision (`v2.2`–`v3.9`) | Current Authoritative Decision (`v4.0`) | Superseded Document(s) | Remaining Uncertainty | Required Evidence / Test |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Auth Workflows & Late GoTrue Race** | `v3.1`–`v3.4` reused same `auth.users.id` with 30s/60s/120s cooldowns. | **Identity Replacement Saga** on `auth_result_unknown`; time alone never proves GoTrue termination. | `FINAL_V31_*`, `FINAL_V32_*` cooldowns | Live GoTrue email release under `Secure email change` | `T174`, `T194`, `T255` |
+| **Lock & Re-Issue vs Identity Replacement** | `v3.7` allowed blind reissue on `new_auth_user_id`. | Confirmed HTTP 200 + clean DB rollback may reuse `new_auth_user_id`; any `auth_result_unknown` / uncertain DB TX mandates new Identity Replacement. | `FINAL_V37_EXTENDED_*` (Scen. 10) | Live `updateUserById` timeout frequency | `T244`, `T245`, `T270` |
+| **Saga State Constraint & `resume_state`** | `v3.6` omitted `email_dispatch_pending`; `v3.9` lacked exact `NULL`/`NOT NULL` rules. | 15 canonical states + evidence-gated backfill + exact `resume_state` `NULL`/`NOT NULL` `CHECK`. | `FINAL_V36_IDENTITY_*`, `FINAL_V39_SAGA_MIGRATION_*` | Existing pre-migration rows (none in 1.0) | `T256`–`T258`, `T267` |
+| **Partial Unique Index** | `v3.8` used inline `UNIQUE ... WHERE`; `v3.9` used `IF NOT EXISTS`. | `pg_catalog` definition/predicate/validity check + fail-closed duplicate check + recreate if mismatched. | `FINAL_V38_CANONICAL_*`, `FINAL_V39_POSTGRESQL_*` | None (PostgreSQL DDL) | `T265`, `T266` |
+| **Auth Lookup RPC & Grants** | `v3.8` lacked `USAGE ON SCHEMA private`; `v3.9` lacked `ALTER DEFAULT PRIVILEGES` & Supavisor notes. | `postgres` `SECURITY DEFINER`, `SET search_path = ''`, `GRANT USAGE` + `EXECUTE TO service_role`, `ALTER DEFAULT PRIVILEGES`, `match_count = 1` only. | `FINAL_V38_AUTH_LOOKUP_*` | Live `postgres` `SELECT` on `auth.users` | `T261`–`T264` |
+| **Session Revocation Claims** | `v2.4`–`v2.9` cited `auth.admin.signOut` / `auth.sessions` alone. | `is_current_session_valid()` checks `rotation_pending`, `is_permanently_revoked`, `auth.sessions`, `min_session_created_at`, and `auth_policy_config` `<= now()`. | `FINAL_V24_*`–`FINAL_V29_*` | Live `auth.sessions` delete privilege | `T099`, `T119`, `T271` |
+| **Signed URLs & Offline Caches** | `v3.0` implied session revoke stops Storage downloads. | Already-issued `<= 60s` signed URLs bypass Storage RLS until expiry; offline Dexie/files cannot be remotely wiped while disconnected. | `FINAL_SECURITY_AND_RLS_*` (pre-v3.5) | None | `T171`, `T181`, `T196` |
+| **PIM, Attachments, Backups, Sync, PDFs** | `001`–`005` used `auth.uid() = user_id` (open to orphans/tenants). | `006` backfills verified 1.0 Owners into `owner_memberships` (read-only 10-priority classification); `recharges` Owner/Manager only; `sync_*` requires active/historical membership. | `001`–`005` baseline | Pre-`006` live classification counts | `T121`–`T129`, `T148`, `T149` |
+| **Owner / Tenant / Future Manager Roles** | `v2.2`–`v3.2` evolved `is_property_owner`, `can_access_tenancy`, `is_authorized_manager`. | All helpers enforce `is_current_session_valid()`, zero client UI reliance, explicit `permissions_json` allowlist for Managers. | `ROLE_PERMISSION_MATRIX.md` | Phase B1/C implementation | `T01`–`T272` |

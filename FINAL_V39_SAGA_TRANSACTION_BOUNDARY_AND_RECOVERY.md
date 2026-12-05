@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — v3.9 Saga Transaction Boundary & Recovery
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `3.9` (Documentation-Only Specification — **SQL NOT EXECUTED**; Phase B1 NOT Approved)
+**Document Version:** `3.9` *(Extended by authoritative `v4.0/FINAL_V40_TRANSACTION_BOUNDARY_AND_CAS_SPEC.md` enforcing `FOR UPDATE` + non-downgrading CAS on fallback TX 2 — **SQL NOT EXECUTED**; Phase B1 NOT Approved)*
 
 ---
 

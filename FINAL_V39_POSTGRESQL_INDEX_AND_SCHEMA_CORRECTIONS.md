@@ -1,7 +1,7 @@
 # DPDC Bill Manager 2.0 — v3.9 PostgreSQL Partial Unique Index & Schema Corrections
 
 **Project Root:** `D:\All APK\DPDC`  
-**Document Version:** `3.9` (Documentation-Only Specification — **SQL NOT EXECUTED**; Phase B1 NOT Approved)
+**Document Version:** `3.9` *(Extended by authoritative `v4.0/FINAL_V40_POSTGRESQL_INDEX_VALIDATION_SPEC.md` adding `pg_catalog` definition/predicate/validity inspection & fail-closed duplicate check — **SQL NOT EXECUTED**; Phase B1 NOT Approved)*
 
 ---
 
