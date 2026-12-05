@@ -20,7 +20,7 @@
 | `new_email_verification_pending` | `'email_dispatched'` | **`MUST BE NULL`** |
 | `activation_pending` | `'email_verified'` | **`MUST BE NULL`** |
 | `completed` | `'completed'` | **`MUST BE NULL`** |
-| `recovery_required` | Exact verified step | **`MUST BE NOT NULL`** (`'old_email_release_pending'`, `'new_identity_creation_pending'`, `'database_rebind_pending'`, or `'email_dispatch_pending'`) |
+| `recovery_required` | Exact verified step | **`MUST BE NOT NULL`** (`'old_identity_lock_pending'`, `'old_email_release_pending'`, `'new_identity_creation_pending'`, `'database_rebind_pending'`, or `'email_dispatch_pending'`; enforced by `chk_saga_state_step_resume_valid` in `v4.1/FINAL_V41_COMPLETE_SAGA_CHECK_CONSTRAINT_SPEC.md`) |
 | `compensation_required` | `'new_identity_created'` | `'compensation_required'` |
 | `permanently_failed` | `'permanently_failed'` | **`MUST BE NULL`** |
 

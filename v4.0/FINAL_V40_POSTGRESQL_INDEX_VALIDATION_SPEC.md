@@ -1,6 +1,6 @@
 # DPDC Bill Manager 2.0 — v4.0 PostgreSQL Partial Unique Index Validation Spec
 
-**Document Version:** `4.0` (**SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)
+**Document Version:** `4.0` *(Superseded on substring checks by structural `pg_catalog` / `pg_attribute` / `indrelid` / `NOT NULL` validation in `v4.1/FINAL_V41_POSTGRESQL_INDEX_VALIDATION_SPEC.md` — **SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)*
 
 ---
 

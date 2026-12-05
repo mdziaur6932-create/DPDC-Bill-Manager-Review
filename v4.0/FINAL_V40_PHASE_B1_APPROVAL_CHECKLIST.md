@@ -18,4 +18,4 @@ Every item below must be verified **before** beginning Phase B1 implementation:
 - [ ] **Encryption Key Recovery Check:** Confirm Owner has offline copy of any PIM AES-256-GCM passphrase.
 - [ ] **Pre-`006` Read-Only PIM Classification Report:** Verify `DUPLICATE_OR_CONFLICT == 0` and `AMBIGUOUS_LEGACY == 0`.
 - [ ] **Baseline Test Suite:** `npm run typecheck`, `npm run test`, `npm run build`, `npm run test:e2e`.
-- [ ] **Explicit Owner Approval:** Owner signs off on the `v4.0` final documentation package (`v4.0/FINAL_V40_*.md`, covering specification-only tests `T01`–`T272`, **0 executed**) and explicitly authorizes **Phase B1**.
+- [ ] **Explicit Owner Approval:** Owner signs off on the `v4.1` final documentation package (`v4.1/FINAL_V41_*.md` & `v4.0/FINAL_V40_*.md`, covering specification-only tests `T01`–`T292`, **0 executed**) and explicitly authorizes **Phase B1**. *(Canonical checklist: `v4.1/FINAL_V41_PHASE_B1_APPROVAL_CHECKLIST.md`.)*
