@@ -1,6 +1,6 @@
 # DPDC Bill Manager 2.0 — v4.4 Webhook Retry & Lease State Machine
 
-**Document Version:** `4.4` (**SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)
+**Document Version:** `4.4` *(Extended with per-acquisition `lease_token`, monotonic `lease_generation`, and `max_processing_deadline` fencing in authoritative `v4.5/FINAL_V45_WEBHOOK_LEASE_FENCING_SPEC.md` — **SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)*
 
 ---
 
