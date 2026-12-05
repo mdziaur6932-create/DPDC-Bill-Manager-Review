@@ -2,6 +2,8 @@
 
 **Document Version:** `4.5` (**SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)
 
+> **SUPERSEDED IN PART BY `v4.6`:** The lease renewal bound (`pg_catalog.least(pg_catalog.now() + INTERVAL '30 seconds', max_processing_deadline)`) and 7-predicate completion CAS (`AND pg_catalog.now() <= max_processing_deadline`) in `v4.6/FINAL_V46_LEASE_DEADLINE_AND_FENCING_CORRECTIONS.md` supersede the `v4.5` renewal and 6-predicate completion CAS rules below.
+
 ---
 
 ## 1. Fencing Columns on `private.identity_replacement_webhook_processing`

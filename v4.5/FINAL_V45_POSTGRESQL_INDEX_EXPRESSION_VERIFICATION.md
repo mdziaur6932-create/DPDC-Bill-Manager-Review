@@ -2,6 +2,8 @@
 
 **Document Version:** `4.5` (**SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)
 
+> **SUPERSEDED IN PART BY `v4.6`:** The naive character-counting outer-parenthesis stripper in this document is rejected and superseded by `v4.6/FINAL_V46_POSTGRESQL_EXPRESSION_PARSER_AUDIT.md` (which handles quoted literals, escaped single quotes, and double-quoted identifiers, and separates structural `pg_catalog` proof from target-PostgreSQL `pg_get_expr()` verification).
+
 ---
 
 ## 1. Defect in v4.4 `btrim(..., '()')`
