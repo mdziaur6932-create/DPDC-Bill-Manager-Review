@@ -1,6 +1,6 @@
 # DPDC Bill Manager 2.0 — v4.3 Webhook Event Schema & Processing Spec
 
-**Document Version:** `4.3` (**SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)
+**Document Version:** `4.3` *(Superseded on retry lease handling, bidirectional `-300s`/`+60s` timestamp skew, and 3-table append-only separation by authoritative `v4.4/FINAL_V44_WEBHOOK_RETRY_STATE_MACHINE.md`, `v4.4/FINAL_V44_HMAC_TIMESTAMP_REPLAY_SECURITY.md`, and `v4.4/FINAL_V44_APPEND_ONLY_DATABASE_ENFORCEMENT.md` — **SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)*
 
 ---
 

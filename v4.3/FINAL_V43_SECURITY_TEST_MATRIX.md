@@ -23,6 +23,6 @@
 | **T325** | Wrong-Recipient Webhook | Signed webhook recipient differs from `auth.users(new_auth_user_id).email` | Recorded as `rejected_wrong_recipient`; never advances Saga. |
 | **T326** | `provider_message_id` Collision | Second dispatch attempts to reuse existing non-null `provider_message_id` | **REJECTED** by `UNIQUE (provider_message_id)`. |
 | **T327** | Webhook DB Failure & Retry | Webhook received, DB TX fails transiently | Returns `500` so provider retries idempotently. |
-| **T328** | Out-of-Order Webhook | `provider_delivered` arrives before `provider_accepted` commit | Matches `provider_message_id` + metadata against DB dispatch row and sets `accepted_at = COALESCE(accepted_at, delivered_at)`. |
+| **T328** | Out-of-Order Webhook (`v4.4` Corrected) | `provider_delivered` arrives before/without `provider_accepted` record | Records `provider_delivered_at` only (`delivered_without_api_acceptance_record`); **`provider_accepted_at` remains `NULL`** (`v4.4/FINAL_V44_PROVIDER_ACCEPTANCE_DELIVERY_EVIDENCE.md`). |
 | **T329** | Email Terminology Check | Inspect `v4.1`–`v4.3` email delivery specs | All docs agree `provider_delivered` = SMTP handoff only; `email_confirmed_at IS NOT NULL` = verification. |
 | **T330** | Direct Private RPC Denial | `authenticated` / `anon` attempts `private.find_auth_user_by_saga_correlation()` or `private.execute_identity_rebind_saga()` | **DENIED** (`USAGE ON SCHEMA private` & `EXECUTE` revoked). |

@@ -1,6 +1,6 @@
 # DPDC Bill Manager 2.0 — v4.3 Index Post-Create Verification & Lock Spec
 
-**Document Version:** `4.3` (**SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)
+**Document Version:** `4.3` *(Extended with `indnkeyatts = 1 AND indnatts = 1` & normalized `pg_get_expr` compatibility in authoritative `v4.4/FINAL_V44_POSTGRESQL_INDEX_COMPATIBILITY.md` — **SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)*
 
 ---
 
