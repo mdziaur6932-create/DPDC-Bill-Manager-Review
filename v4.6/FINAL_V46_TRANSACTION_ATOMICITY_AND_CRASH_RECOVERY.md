@@ -2,6 +2,8 @@
 
 **Document Version:** `4.6` (Documentation-Only Specification — Phase B1 NOT Approved)
 
+> **SUPERSEDED IN PART BY `v4.7`:** References in Section 1 to `now()` and "7-predicate CAS" are superseded by single-captured `pg_catalog.clock_timestamp()` (`v4.7/FINAL_V47_CLOCK_TIMESTAMP_AND_LEASE_SEMANTICS.md`) and **8-Condition Completion CAS** (`v4.7/FINAL_V47_EIGHT_CONDITION_COMPLETION_CAS.md`).
+
 ---
 
 ## 1. TX B Atomicity (Database-Only Business Effects)

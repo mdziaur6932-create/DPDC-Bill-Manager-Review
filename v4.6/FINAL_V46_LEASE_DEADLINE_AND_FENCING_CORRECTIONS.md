@@ -2,6 +2,8 @@
 
 **Document Version:** `4.6` (**SPECIFICATION-ONLY — NOT EXECUTED**; Phase B1 NOT Approved)
 
+> **SUPERSEDED BY `v4.7`:** In this document, invalid schema-qualified `pg_catalog.least(...)` is superseded by `LEAST(...)` (`v4.7/FINAL_V47_POSTGRESQL_LEAST_SYNTAX_CORRECTION.md`), `pg_catalog.now()` in lease-critical SQL is superseded by single-captured `pg_catalog.clock_timestamp()` (`v4.7/FINAL_V47_CLOCK_TIMESTAMP_AND_LEASE_SEMANTICS.md`), and "7-predicate Completion CAS" is corrected to **8-Condition Completion CAS** (`v4.7/FINAL_V47_EIGHT_CONDITION_COMPLETION_CAS.md`).
+
 ---
 
 ## 1. Defects Corrected from v4.5

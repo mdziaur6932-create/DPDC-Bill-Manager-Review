@@ -15,7 +15,7 @@ Phase B1 (application code / SQL migration implementation in `D:\All APK\DPDC`) 
 - [ ] **PostgreSQL Index Verification:** Naive char-counting paren stripper is removed; verification uses structural `pg_catalog` checks plus target-PostgreSQL `pg_get_expr()` / SQL-aware normalization per `v4.6/FINAL_V46_POSTGRESQL_EXPRESSION_PARSER_AUDIT.md`.
 - [ ] **Deno WebCrypto Live Verification (`LG-03`):** Webhook signature verification (`Uint8Array` raw body, strict decoding, `-300s`/`+60s` window, bounded `PREVIOUS_SECRET_EXPIRES_AT`) is verified live on target Supabase Edge Runtime per `v4.6/FINAL_V46_DENO_WEBCRYPTO_COMPATIBILITY.md`.
 - [ ] **Staging Execution of Security Test Matrix:** All `384` specification-only tests (`T01`–`T384`, currently **0 executed**) are implemented and executed with passing results in an isolated staging environment.
-- [ ] **Explicit Owner Approval:** Owner signs off on the `v4.6` final documentation package (`v4.6/FINAL_V46_*.md`, covering specification-only tests `T01`–`T384`, **0 executed**) and explicitly authorizes **Phase B1**.
+- [ ] **Explicit Owner Approval:** Owner signs off on the `v4.7` final documentation package (`v4.7/FINAL_V47_*.md`, covering specification-only tests `T01`–`T402`, **0 executed**; canonical checklist: `v4.7/FINAL_V47_PHASE_B1_APPROVAL_CHECKLIST.md`) and explicitly authorizes **Phase B1**.
 
 ---
 

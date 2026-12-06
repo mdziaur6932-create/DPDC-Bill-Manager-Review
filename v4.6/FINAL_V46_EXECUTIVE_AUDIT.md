@@ -5,6 +5,8 @@
 **Main Application Project:** `D:\All APK\DPDC` *(Untouched — Strictly Documentation-Only Audit)*  
 **Phase B1 Status:** **NOT APPROVED**
 
+> **SUPERSEDED IN PART BY `v4.7`:** References below to `pg_catalog.least(...)`, `pg_catalog.now()` in lease-critical SQL, and "7-predicate Completion CAS" are superseded by `v4.7/FINAL_V47_EXECUTIVE_AUDIT.md` (`LEAST(...)`, single-captured `pg_catalog.clock_timestamp()`, and **8-Condition Completion CAS**).
+
 ---
 
 ## 1. Summary of v4.6 Corrections
